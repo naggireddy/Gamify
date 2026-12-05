@@ -4,30 +4,56 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gamify — Minimalist Daily Puzzle Universe</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="/images/gamify-logo.png" />
+  <link rel="icon" type="image/png" href="/images/gamify-logo.png" />
+  <script>
+    // Self-healing cache eviction for stuck browsers
+    if ('caches' in window) {
+      caches.keys().then(function(keys) {
+        keys.forEach(function(k) {
+          if (k.includes('v1') || k.includes('v2')) {
+            caches.delete(k).catch(function() {});
+          }
+        });
+      });
+    }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        regs.forEach(function(r) { r.update().catch(function() {}); });
+      });
+    }
+  </script>
   <style>
     :root {
-      --bg-color: #0b0f19;
-      --card-bg: #151d2f;
-      --card-hover: #1b263d;
-      --border-color: #24324c;
-      --border-focus: #38bdf8;
-      --text-color: #f8fafc;
-      --text-muted: #94a3b8;
-      --correct-bg: #22c55e;
-      --present-bg: #eab308;
-      --absent-bg: #334155;
-      --key-bg: #475569;
-      --key-hover: #64748b;
-      --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.2);
-      --danger: #f43f5e;
-      --warning: #fbbf24;
-      --gold: #f59e0b;
+      --bg-color: #ffffff;
+      --bg-gradient: radial-gradient(130% 90% at 50% 0%, #ebf4ff 0%, #f4f8fe 45%, #ffffff 100%);
+      --card-bg: #ffffff;
+      --card-hover: #f8fbff;
+      --border-color: #e2e8f0;
+      --border-focus: #0284c7;
+      --text-color: #0f172a;
+      --text-muted: #64748b;
+      --correct-bg: #16a34a;
+      --present-bg: #ca8a04;
+      --absent-bg: #64748b;
+      --key-bg: #e2e8f0;
+      --key-hover: #cbd5e1;
+      --accent: #0284c7;
+      --accent-glow: rgba(2, 132, 199, 0.16);
+      --danger: #e11d48;
+      --warning: #f59e0b;
+      --gold: #d97706;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-gradient);
       background-color: var(--bg-color);
       color: var(--text-color);
       min-height: 100vh;
@@ -36,31 +62,113 @@
       overflow-x: hidden;
     }
 
-    /* Top Sticky Navigation */
+    /* Top Sticky Navigation with Gamify Logo Flame & Ocean Gradient Vibe */
     header.site-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 1rem 2rem;
-      border-bottom: 1px solid var(--border-color);
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(12px);
+      padding: 0.85rem 2rem;
+      border-bottom: 2px solid transparent;
+      border-image: linear-gradient(90deg, #ff6b00 0%, #f59e0b 35%, #0ea5e9 70%, #2563eb 100%) 1;
+      background: linear-gradient(90deg, rgba(255, 247, 237, 0.95) 0%, rgba(255, 255, 255, 0.92) 38%, rgba(240, 249, 255, 0.96) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       position: sticky;
       top: 0;
       z-index: 50;
+      box-shadow: 0 4px 20px -2px rgba(245, 158, 11, 0.16), 0 2px 10px -1px rgba(14, 165, 233, 0.14);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
     }
 
     .brand {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      color: var(--accent);
+      font-size: 2.15rem;
+      font-weight: 950;
+      letter-spacing: -0.5px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.65rem;
       user-select: none;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+    .brand:hover {
+      transform: scale(1.02);
+    }
+    .brand-title {
+      font-size: 2.15rem;
+      background: linear-gradient(135deg, #ea580c 0%, #f59e0b 35%, #0284c7 70%, #2563eb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 950;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-logo-img {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 8px;
+      filter: drop-shadow(0 2px 8px rgba(234, 88, 12, 0.35));
+    }
+
+    .player-search-wrapper {
+      position: relative;
+      width: 220px;
+    }
+    @media (max-width: 680px) {
+      .player-search-wrapper { width: 140px; }
+    }
+
+    .player-search-input {
+      width: 100%;
+      padding: 0.45rem 0.95rem;
+      font-size: 0.85rem;
+      border: 1.5px solid rgba(2, 132, 199, 0.25);
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-color);
+      outline: none;
+      transition: all 0.2s;
+    }
+    .player-search-input:focus {
+      border-color: #0284c7;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+    }
+
+    .player-search-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .player-search-item {
+      padding: 0.6rem 0.85rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.15s;
+    }
+    .player-search-item:last-child { border-bottom: none; }
+    .player-search-item:hover { background: #f0f9ff; }
+    .player-search-item .player-name { font-weight: 700; color: var(--text-color); }
+    .player-search-item .player-handle { font-size: 0.75rem; color: var(--text-muted); }
 
     .nav-actions {
       display: flex;
@@ -72,26 +180,108 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      padding: 0.35rem 0.85rem;
+      padding: 0.4rem 0.9rem;
       border-radius: 9999px;
       font-size: 0.85rem;
-      font-weight: 700;
-      background: rgba(11, 15, 25, 0.7);
+      font-weight: 800;
+      background: #f1f5f9;
       border: 1px solid var(--border-color);
+      color: var(--text-color);
+    }
+
+    .badge-coins {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+      border: 1.5px solid #fcd34d !important;
+      color: #92400e !important;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.22);
+    }
+
+    .badge-xp {
+      background: linear-gradient(135deg, #fef9c3 0%, #fde047 100%) !important;
+      border: 1.5px solid #eab308 !important;
+      color: #713f12 !important;
+      box-shadow: 0 2px 8px rgba(234, 179, 8, 0.25);
+    }
+
+    .btn-profile {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 0.42rem 0.95rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
+    }
+    .btn-profile:hover {
+      background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 100%);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+    }
+
+    /* Escalating Hint Button */
+    .btn-hint {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #f59e0b;
+      color: #b45309;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 0.48rem 0.95rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.22);
+      user-select: none;
+    }
+    .btn-hint:hover {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border-color: #d97706;
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+    .btn-hint:active {
+      transform: scale(0.97);
+    }
+    .btn-hint:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .hinted-cell {
+      animation: hintPulse 1.5s ease infinite alternate;
+      border-color: #f59e0b !important;
+      background-color: #fef3c7 !important;
+      color: #92400e !important;
+      font-weight: 900 !important;
+    }
+    @keyframes hintPulse {
+      from { box-shadow: 0 0 4px rgba(245, 158, 11, 0.4); }
+      to { box-shadow: 0 0 12px rgba(245, 158, 11, 0.85); }
     }
 
     .btn-login {
       background: var(--accent);
-      color: #0b0f19;
+      color: #ffffff;
       font-weight: 700;
       font-size: 0.85rem;
-      padding: 0.45rem 1rem;
+      padding: 0.5rem 1.15rem;
       border-radius: 8px;
       border: none;
       cursor: pointer;
       transition: all 0.2s;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
     }
-    .btn-login:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-login:hover { opacity: 0.92; transform: translateY(-1px); }
 
     .btn-lock {
       background: transparent;
@@ -119,65 +309,54 @@
     .hidden { display: none !important; }
 
     /* =========================================================================
-       FRONT PAGE HERO & DESCRIPTION
+       FRONT PAGE HERO & DESCRIPTION (CLEAN)
        ========================================================================= */
-    .hero-section {
+    .hero-clean {
       text-align: center;
-      padding: 2.5rem 1rem 1rem 1rem;
-      max-width: 800px;
+      padding: 3rem 1rem 1.75rem 1rem;
+      max-width: 600px;
       margin: 0 auto;
     }
 
-    .hero-tag {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      padding: 0.3rem 0.85rem;
-      border-radius: 9999px;
-      margin-bottom: 1.25rem;
+    .hero-title-clean {
+      font-size: clamp(2.5rem, 6vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      color: #0f172a;
+      margin-bottom: 0.5rem;
     }
 
-    .hero-title {
-      font-size: clamp(2rem, 5vw, 3rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
-      margin-bottom: 1.25rem;
-      background: linear-gradient(135deg, #ffffff 40%, var(--accent) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero-description {
-      font-size: 1.05rem;
-      line-height: 1.65;
-      color: var(--text-muted);
-      margin-bottom: 2rem;
-    }
-
-    .feature-pills {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .pill-item {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.85rem;
+    .hero-tagline {
+      font-size: 1.15rem;
       font-weight: 600;
-      color: #cbd5e1;
-      background: rgba(21, 29, 47, 0.6);
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+      white-space: pre-line;
+    }
+
+    .game-search-bar {
+      max-width: 440px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .game-search-bar input {
+      width: 100%;
+      padding: 0.8rem 1.4rem;
+      font-size: 0.95rem;
       border: 1px solid var(--border-color);
-      padding: 0.4rem 0.9rem;
       border-radius: 9999px;
+      background: #ffffff;
+      color: var(--text-color);
+      box-shadow: 0 4px 14px rgba(148, 163, 184, 0.12);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .game-search-bar input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
     /* =========================================================================
@@ -218,120 +397,879 @@
       font-weight: 600;
     }
 
-    /* Horizontal & Grid Scrollable Tray */
-    .games-scroll-container {
-      display: flex;
-      gap: 1.5rem;
-      overflow-x: auto;
-      padding: 0.5rem 0.25rem 1.5rem 0.25rem;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .games-scroll-container::-webkit-scrollbar {
-      height: 8px;
-    }
-    .games-scroll-container::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.5);
-      border-radius: 9999px;
-    }
-    .games-scroll-container::-webkit-scrollbar-thumb {
-      background: var(--border-color);
-      border-radius: 9999px;
-    }
-    .games-scroll-container::-webkit-scrollbar-thumb:hover {
-      background: var(--accent);
+    /* Responsive Dynamic Games Grid (3 columns on desktop, 2 columns on mobile) */
+    .games-scroll-container,
+    .games-grid-container {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 16px;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0.5rem 0 1.5rem 0;
+      box-sizing: border-box;
     }
 
     .game-card-box {
-      flex: 0 0 340px;
-      scroll-snap-align: start;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 1.75rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      cursor: pointer;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 22px;
+      overflow: hidden;
       position: relative;
+      cursor: pointer;
+      background: #0f172a;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s;
+      user-select: none;
     }
 
     .game-card-box:hover {
-      transform: translateY(-5px);
-      border-color: var(--accent);
-      box-shadow: 0 15px 35px -10px var(--accent-glow);
-      background: var(--card-hover);
+      transform: translateY(-8px) scale(1.08);
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.35), 0 0 0 2.5px var(--accent);
+      border-color: rgba(255, 255, 255, 0.45);
+      z-index: 10;
     }
 
-    .game-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 1.25rem;
+    .game-card-box:active {
+      transform: scale(0.97);
     }
 
-    .game-card-icon {
-      font-size: 2.8rem;
-      line-height: 1;
+    .game-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .game-status-badge {
-      font-size: 0.75rem;
+    .game-card-box:hover .game-cover-img {
+      transform: scale(1.12);
+    }
+
+    /* Top Streak Pill if unlocked */
+    .game-card-streak-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 0.76rem;
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      padding: 0.3rem 0.75rem;
+      padding: 3px 8px;
       border-radius: 9999px;
-      border: 1px solid transparent;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      z-index: 2;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: all 0.2s ease;
     }
 
-    .status-free {
-      background: rgba(34, 197, 94, 0.15);
-      color: var(--correct-bg);
-      border-color: rgba(34, 197, 94, 0.3);
+    /* Fire-colored when streak maintained today */
+    .streak-fire-active {
+      color: #ea580c !important;
+      background: #fff7ed !important;
+      border: 1.5px solid #fb923c !important;
+      box-shadow: 0 0 10px rgba(234, 88, 12, 0.35) !important;
     }
 
-    .status-locked {
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--gold);
-      border-color: rgba(245, 158, 11, 0.35);
+    /* Black and white when not maintained today */
+    .streak-fire-inactive {
+      color: #64748b !important;
+      background: #f1f5f9 !important;
+      border: 1.5px solid #cbd5e1 !important;
+      filter: grayscale(1) !important;
+      opacity: 0.9;
     }
 
-    .status-unlocked {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.3);
+    .game-card-streak-pill.streak-fire-active {
+      background: rgba(255, 247, 237, 0.95) !important;
+      border: 1.5px solid rgba(251, 146, 60, 0.7) !important;
     }
 
-    .game-card-title {
-      font-size: 1.45rem;
+    .game-card-streak-pill.streak-fire-inactive {
+      background: rgba(15, 23, 42, 0.85) !important;
+      border: 1.5px solid rgba(148, 163, 184, 0.4) !important;
+      color: #cbd5e1 !important;
+    }
+
+    /* Top Locked Pill if locked */
+    .game-card-locked-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #fde047;
+      font-size: 0.72rem;
       font-weight: 800;
-      margin-bottom: 0.5rem;
-      color: #fff;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      border: 1px solid rgba(253, 224, 71, 0.4);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      z-index: 2;
     }
 
-    .game-card-desc {
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: var(--text-muted);
-      margin-bottom: 1.5rem;
-      flex: 1;
+    /* Bottom Pill Banner with uppercase Game Title (MUCH BIGGER) */
+    .game-card-bottom-banner {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      padding: 9px 6px;
+      border-radius: 14px;
+      text-transform: uppercase;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 2;
+    }
+    @media (max-width: 480px) {
+      .game-card-bottom-banner {
+        font-size: 0.98rem;
+        padding: 7px 4px;
+      }
     }
 
-    .game-card-tiers {
-      font-size: 0.8rem;
-      color: #64748b;
-      margin-bottom: 1.25rem;
+    /* Desktop Side Ads Layout (Requirement 6 & Image 4) */
+    .game-view-desktop-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 1.5rem;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 0 1rem;
+    }
+    .desktop-side-ad-rail {
+      width: 160px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: sticky;
+      top: 85px;
+    }
+    .desktop-side-ad-box {
+      width: 160px;
+      min-height: 600px;
+      border: 1px dashed #cbd5e1;
+      background: rgba(241, 245, 249, 0.5);
+      border-radius: 12px;
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      text-align: center;
+      padding: 0.5rem;
+    }
+    .game-view-center-content {
+      flex: 1;
+      max-width: 900px;
+      min-width: 0;
+      width: 100%;
+    }
+    .btn-orange-done {
+      background: linear-gradient(135deg, #ea580c, #f97316) !important;
+      color: #ffffff !important;
+      font-weight: 800 !important;
+      border: none !important;
+      border-radius: 12px !important;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.4) !important;
+      cursor: pointer !important;
+      padding: 0.85rem 2rem !important;
+      font-size: 1rem !important;
+      transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+    }
+    .btn-orange-done:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.5) !important;
+    }
+    .btn-orange-done:active {
+      transform: translateY(1px);
+    }
+    .mobile-game-top-ad {
+      display: none;
+      text-align: center;
+      margin-bottom: 1rem;
+      width: 100%;
+    }
+    .mobile-ad-box {
+      width: 100%;
+      min-height: 90px;
+      border: 1px dashed #cbd5e1;
+      background: rgba(241, 245, 249, 0.5);
+      border-radius: 12px;
+    }
+
+    /* When in game on desktop, hide header ad so ads appear on side rails only (Image 4) */
+    body.in-game-view #ad-slot-header {
+      display: none;
+    }
+
+    @media (max-width: 959px) {
+      .desktop-side-ad-rail {
+        display: none !important;
+      }
+      .mobile-game-top-ad {
+        display: block;
+      }
+      body.in-game-view #ad-slot-header {
+        display: block;
+      }
+    }
+
+    /* Image 2 Launcher Screen Styles */
+    .launcher-screen {
+      max-width: 480px;
+      margin: 0 auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem 0.5rem 2rem 0.5rem;
+    }
+
+    .launcher-top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .launcher-circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .launcher-circle-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .launcher-title {
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-color);
+      margin: 0;
+    }
+
+    .launcher-tagline {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      max-width: 380px;
+      margin: 0.3rem auto 2rem auto;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    .launcher-avatar-container {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #f1f5f9;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      margin-bottom: 1.25rem;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .launcher-avatar-container:hover {
+      transform: scale(1.06) rotate(3deg);
+    }
+
+    .launcher-difficulty-title {
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+      color: #ea580c;
+    }
+
+    .launcher-slider-container {
+      width: 100%;
+      max-width: 290px;
+      margin-bottom: 2rem;
+    }
+
+    .launcher-slider-track {
+      width: 100%;
+      height: 40px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      box-sizing: border-box;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .launcher-slider-fill {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      bottom: 4px;
+      border-radius: 9999px;
+      background: #f59e0b;
+      transition: width 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s;
+    }
+
+    .launcher-slider-knob {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      transition: left 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      border: 2px solid #ea580c;
+    }
+
+    .launcher-slider-stops {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 18px;
+      pointer-events: none;
+    }
+
+    .launcher-slider-stop {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.18);
+    }
+
+    .launcher-slider-hint {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 0.6rem;
+    }
+
+    .launcher-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      max-width: 320px;
+      justify-content: center;
+    }
+
+    .launcher-btn-play {
+      flex: 1;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      border: none;
+      border-radius: 9999px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      padding: 0.85rem 1.8rem;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(234, 88, 12, 0.4);
+      transition: transform 0.18s, box-shadow 0.18s, filter 0.18s;
+      text-transform: uppercase;
+    }
+    .launcher-btn-play:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(234, 88, 12, 0.5);
+      filter: brightness(1.05);
+    }
+    .launcher-btn-play:active {
+      transform: scale(0.98);
+    }
+
+    .launcher-circle-help {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #334155;
+      color: #ffffff;
+      border: none;
+      font-size: 1.4rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .launcher-circle-help:hover {
+      transform: scale(1.08);
+      background: #1e293b;
+    }
+
+    /* Image 3 Clean Rules/Help Modal */
+    .help-dialog-card {
+      max-width: 420px;
+      border-radius: 26px;
+      padding: 1.8rem 1.5rem;
+      text-align: center;
+    }
+
+    .help-dialog-btn-ok {
+      background: #8b5cf6;
+      color: #ffffff;
+      border: none;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 0.75rem 2.8rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      margin-top: 1.25rem;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .help-dialog-btn-ok:hover {
+      transform: translateY(-1px);
+      background: #7c3aed;
+    }
+
+    /* Victory Overlay Clean Modal (No Math) */
+    .solve-victory-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99998;
+    }
+    .solve-victory-card {
+      background: var(--card-bg);
+      border-radius: 28px;
+      padding: 2rem;
+      text-align: center;
+      max-width: 360px;
+      width: 90%;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      border: 2px solid #86efac;
+      animation: victoryPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes victoryPop {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .solve-victory-score {
+      font-size: 2.75rem;
+      font-weight: 900;
+      color: #10b981;
+      margin: 0.5rem 0 0.25rem 0;
+      font-family: monospace;
+    }
+
+    .solve-victory-coins {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #f59e0b;
+    }
+
+    /* Install button in header */
+    .btn-install-app {
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.4rem 0.85rem;
+      border-radius: 9999px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .btn-install-app:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    /* Hero Features Row (Daily Sweep + World Wars) */
+    .hero-features-row {
+      display: flex;
+      gap: 1rem;
+      width: 100%;
+      align-items: stretch;
+      margin-bottom: 0.5rem;
+    }
+    @media (max-width: 680px) {
+      .hero-features-row {
+        flex-direction: column;
+      }
+    }
+    .feature-square-card {
+      min-width: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.25rem 1.4rem;
+      box-shadow: 0 4px 16px rgba(148, 163, 184, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin: 0.5rem 0;
+      box-sizing: border-box;
+    }
+    .sweep-card {
+      flex: 1.55;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: linear-gradient(135deg, #047857 0%, #059669 35%, #10b981 75%, #34d399 100%);
+      box-shadow: 0 16px 36px -4px rgba(5, 150, 105, 0.45), 0 6px 14px -2px rgba(0, 0, 0, 0.25), inset 0 3px 3px rgba(255, 255, 255, 0.65), inset 0 -4px 8px rgba(0, 0, 0, 0.3);
+      color: #ffffff;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+    }
+    .sweep-card:hover {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 20px 42px -4px rgba(5, 150, 105, 0.55), 0 8px 18px -2px rgba(0, 0, 0, 0.3), inset 0 3px 3px rgba(255, 255, 255, 0.75), inset 0 -4px 8px rgba(0, 0, 0, 0.3);
+    }
+    .world-wars-card {
+      flex: 1;
+      min-width: 250px;
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 30%, #dc2626 65%, #ef4444 100%);
+      box-shadow: 0 16px 36px -4px rgba(220, 38, 38, 0.48), 0 6px 14px -2px rgba(0, 0, 0, 0.28), inset 0 3px 3px rgba(255, 255, 255, 0.65), inset 0 -4px 8px rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+    }
+    .world-wars-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 20px 42px -4px rgba(220, 38, 38, 0.58), 0 8px 18px -2px rgba(0, 0, 0, 0.35), inset 0 3px 3px rgba(255, 255, 255, 0.75), inset 0 -4px 8px rgba(0, 0, 0, 0.35);
+    }
+    @media (max-width: 680px) {
+      .world-wars-card {
+        max-width: 100%;
+        aspect-ratio: auto;
+      }
+    }
+    .world-wars-preview-row {
+      display: flex;
+      gap: 0.75rem;
+      margin: 0.75rem 0;
+    }
+    .world-wars-stat-pill {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.78rem;
+      color: #fecaca;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      backdrop-filter: blur(8px);
+    }
+    .world-wars-stat-pill strong {
+      font-size: 1.12rem;
+      color: #ffffff;
+      font-weight: 900;
+    }
+    .btn-enter-world-wars {
+      background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+      color: #991b1b;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      padding: 0.65rem 1rem;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-enter-world-wars:hover {
+      transform: translateY(-2px) scale(1.02);
+      background: #ffffff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      color: #7f1d1d;
+    }
+
+    /* Image 3 Podium Styles */
+    .ww-podium-wrapper {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+      margin: 1.25rem 0 1.5rem 0;
+      padding: 1.25rem 0.75rem;
+      background: #0f172a;
+      border-radius: 20px;
+    }
+    .ww-podium-step {
+      flex: 1;
+      max-width: 160px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .ww-podium-pedestal {
+      width: 100%;
+      border-radius: 12px 12px 4px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #ffffff;
+      padding: 0.75rem 0.25rem;
+    }
+    .ww-pedestal-1 {
+      height: 95px;
+      background: linear-gradient(180deg, #f59e0b, #b45309);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.4);
+    }
+    .ww-pedestal-2 {
+      height: 72px;
+      background: linear-gradient(180deg, #94a3b8, #475569);
+    }
+    .ww-pedestal-3 {
+      height: 58px;
+      background: linear-gradient(180deg, #d97706, #78350f);
+    }
+    .ww-podium-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+      border: 3px solid transparent;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      position: relative;
+    }
+    .ww-crown-icon {
+      position: absolute;
+      top: -14px;
+      font-size: 1.3rem;
+    }
+    .ww-podium-name {
+      color: #f8fafc;
+      font-weight: 800;
+      font-size: 0.82rem;
+      max-width: 110px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ww-podium-score {
+      color: #fbbf24;
+      font-weight: 900;
+      font-size: 0.95rem;
+      margin-top: 2px;
+    }
+
+    /* Ranked Cards List (#4+) */
+    .ww-ranked-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .ww-ranked-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.85rem;
+      background: #1e293b;
+      color: #ffffff;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background 0.15s;
+    }
+    .ww-ranked-item:hover {
+      background: #334155;
+    }
+    .ww-ranked-item.leaderboard-row-me {
+      background: rgba(245, 158, 11, 0.22) !important;
+      border: 1.5px solid #f59e0b !important;
+    }
+    .ww-ranked-item.leaderboard-row-me strong,
+    .ww-ranked-item.leaderboard-row-me span {
+      color: #ffffff !important;
+    }
+    .ww-ranked-item.leaderboard-row-me .leaderboard-player-link {
+      color: #fbbf24 !important;
+    }
+    .ww-rank-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    /* Image 4 Tournament Styles */
+    .ww-tournament-current-banner {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 16px;
+      padding: 1.15rem;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+    .ww-contests-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .ww-contest-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 0.95rem;
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      gap: 0.75rem;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .ww-contest-card:hover {
+      background: #334155;
+      transform: translateY(-1px);
+    }
+    .ww-contest-info {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .ww-contest-thumb {
+      width: 72px;
+      height: 48px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 2px 6px rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+    }
+    .ww-thumb-weekly {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+    }
+    .ww-thumb-biweekly {
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+    }
+    .ww-contest-details {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ww-contest-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .ww-contest-meta {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .ww-contest-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+    .ww-contest-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+    .ww-contest-pill.active {
+      background: #064e3b;
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+    .ww-contest-pill.inactive {
+      background: #0f172a;
+      color: #94a3b8;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .ww-contest-btn {
+      background: rgba(168, 85, 247, 0.12);
+      border: 1.5px solid #a855f7;
+      color: #d8b4fe;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 5px 15px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ww-contest-btn:hover {
+      background: #a855f7;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(168, 85, 247, 0.4);
     }
 
     .game-action-btn {
       width: 100%;
-      padding: 0.75rem;
+      padding: 0.8rem;
       border-radius: 10px;
       font-weight: 700;
       font-size: 0.95rem;
@@ -346,15 +1284,17 @@
 
     .btn-play {
       background: var(--accent);
-      color: #0b0f19;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
     }
-    .btn-play:hover { opacity: 0.9; }
+    .btn-play:hover { opacity: 0.92; transform: translateY(-1px); }
 
     .btn-unlock-gold {
       background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      color: #000;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);
     }
-    .btn-unlock-gold:hover { filter: brightness(1.1); }
+    .btn-unlock-gold:hover { filter: brightness(1.05); transform: translateY(-1px); }
 
     /* =========================================================================
        VIEW 2: ACTIVE GAME ARENA
@@ -367,7 +1307,7 @@
     }
 
     .back-btn {
-      background: transparent;
+      background: #ffffff;
       border: 1px solid var(--border-color);
       color: var(--text-muted);
       padding: 0.5rem 1rem;
@@ -383,7 +1323,7 @@
 
     .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
     .tab-btn {
-      background: transparent;
+      background: #ffffff;
       border: 1px solid var(--border-color);
       color: var(--text-muted);
       padding: 0.5rem 1rem;
@@ -393,18 +1333,20 @@
       font-size: 0.85rem;
       transition: all 0.2s;
     }
+    .tab-btn:hover { color: var(--text-color); }
     .tab-btn.active {
       background: var(--accent);
-      color: #0b0f19;
+      color: #ffffff;
       border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
     }
 
     .game-card {
       background-color: var(--card-bg);
       border: 1px solid var(--border-color);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 24px 20px;
-      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 10px 30px rgba(148, 163, 184, 0.14);
       width: 100%;
       display: flex;
       flex-direction: column;
@@ -415,15 +1357,16 @@
       display: flex;
       justify-content: space-around;
       width: 100%;
-      background-color: rgba(11, 15, 25, 0.6);
+      background-color: #f8fafc;
       border: 1px solid var(--border-color);
-      padding: 10px;
-      border-radius: 8px;
-      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
       font-size: 0.9rem;
-      font-weight: 600;
+      font-weight: 700;
+      color: #334155;
     }
-    .score-board span { color: var(--accent); }
+    .score-board span { color: var(--accent); font-size: 1.05rem; }
 
     .controls {
       display: flex;
@@ -435,13 +1378,35 @@
 
     button.reset-btn {
       background-color: var(--accent);
-      color: #0f172a;
+      color: #ffffff;
       border: none;
       padding: 8px 16px;
       font-weight: 700;
-      border-radius: 6px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: opacity 0.2s;
+      transition: all 0.2s;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.2);
+    }
+    button.reset-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .btn-rules {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-rules:hover {
+      background: #f1f5f9;
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .status {
@@ -457,35 +1422,48 @@
     .board { display: grid; gap: 6px; margin-bottom: 20px; }
     .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .cell {
-      width: 54px;
-      height: 54px;
-      border: 2px solid var(--border-color);
-      border-radius: 6px;
+      width: 52px;
+      height: 52px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.7rem;
+      font-size: 1.6rem;
       font-weight: bold;
       text-transform: uppercase;
       user-select: none;
+      color: var(--text-color);
       transition: transform 0.1s ease, background-color 0.35s ease, border-color 0.35s ease;
     }
-    .cell.pop { transform: scale(1.08); border-color: var(--text-muted); }
+    .cell.pop { transform: scale(1.08); border-color: #64748b; }
     .cell.correct { background-color: var(--correct-bg); border-color: var(--correct-bg); color: #fff; }
     .cell.present { background-color: var(--present-bg); border-color: var(--present-bg); color: #fff; }
-    .cell.absent { background-color: var(--absent-bg); border-color: var(--absent-bg); color: var(--text-muted); }
+    .cell.absent { background-color: var(--absent-bg); border-color: var(--absent-bg); color: #fff; }
+    .cell.active-cursor {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 2px var(--accent-glow);
+      animation: cursorPulse 1.2s infinite ease-in-out;
+      cursor: text;
+    }
+    @keyframes cursorPulse {
+      0%, 100% { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25); }
+      50% { border-color: #38bdf8; box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.45); }
+    }
 
     /* Wordle Keyboard */
     .keyboard { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 480px; }
-    .kb-row { display: flex; justify-content: center; gap: 4px; width: 100%; }
+    .kb-row { display: flex; justify-content: center; gap: 5px; width: 100%; }
     .key {
       background-color: var(--key-bg);
-      color: var(--text-color);
+      color: #1e293b;
       border: none;
-      border-radius: 5px;
-      font-weight: bold;
+      border-radius: 6px;
+      font-weight: 700;
       font-size: 0.9rem;
-      height: 50px;
+      height: 48px;
+      min-width: 32px;
       flex: 1;
       display: flex;
       align-items: center;
@@ -493,22 +1471,42 @@
       cursor: pointer;
       user-select: none;
       text-transform: uppercase;
-      transition: background-color 0.2s;
+      transition: background-color 0.15s, transform 0.05s;
     }
     .key:hover { background-color: var(--key-hover); }
+    .key:active { transform: scale(0.95); }
     .key.wide { flex: 1.5; font-size: 0.75rem; }
     .key.correct { background-color: var(--correct-bg) !important; color: #fff; }
     .key.present { background-color: var(--present-bg) !important; color: #fff; }
-    .key.absent { background-color: var(--absent-bg) !important; color: var(--text-muted); opacity: 0.6; }
+    .key.absent { background-color: var(--absent-bg) !important; color: #fff; }
+
+    /* Wordle Share Result Button */
+    .wordle-share-btn {
+      display: block;
+      margin: 12px auto 4px auto;
+      padding: 10px 24px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: opacity 0.18s, transform 0.12s;
+      box-shadow: 0 2px 8px rgba(2,132,199,0.25);
+    }
+    .wordle-share-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .wordle-share-btn:active { transform: scale(0.97); }
 
     /* Number Grid Matrix Display */
     .matrix-grid {
       display: inline-grid;
       gap: 6px;
       margin: 1.5rem 0;
-      padding: 1rem;
-      background: #0d1322;
-      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      border-radius: 12px;
       border: 1px solid var(--border-color);
     }
     .matrix-cell {
@@ -519,23 +1517,25 @@
       justify-content: center;
       font-size: 1.15rem;
       font-weight: 700;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
       border-radius: 6px;
       color: var(--text-color);
     }
-    .matrix-cell.target { background: #1e293b; color: var(--accent); font-size: 0.95rem; border-color: #334155; }
+    .matrix-cell.target { background: #e0f2fe; color: #0369a1; font-size: 0.95rem; border-color: #bae6fd; }
     .matrix-input {
       width: 100%;
       height: 100%;
       background: transparent;
       border: none;
-      color: #fff;
+      color: #0f172a;
       font-size: 1.15rem;
+      font-weight: 800;
       text-align: center;
-    /* =========================================================================
-       NUMBER TRAIL (SEQUENTIAL PATH) STYLES
-       ========================================================================= */
+      outline: none;
+    }
+
+    /* Number Trail Game Styles */
     .trail-container {
       display: flex;
       flex-direction: column;
@@ -554,26 +1554,27 @@
       font-weight: 700;
       color: var(--text-muted);
       padding: 0.5rem 0.85rem;
-      background: rgba(11, 15, 25, 0.7);
+      background: #f8fafc;
       border: 1px solid var(--border-color);
       border-radius: 8px;
     }
 
     .trail-board {
+      --trail-cell-size: 54px;
       display: inline-grid;
       gap: 8px;
       padding: 14px;
-      background: #0d1424;
+      background: #f8fafc;
       border: 2px solid var(--border-color);
       border-radius: 18px;
-      touch-action: none; /* Prevent scroll while dragging trail */
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      touch-action: none;
+      box-shadow: 0 4px 16px rgba(148, 163, 184, 0.1);
     }
 
     .trail-cell {
-      width: 56px;
-      height: 56px;
-      background: var(--card-bg);
+      width: var(--trail-cell-size, 54px);
+      height: var(--trail-cell-size, 54px);
+      background: #ffffff;
       border: 2px solid var(--border-color);
       border-radius: 12px;
       display: flex;
@@ -588,42 +1589,42 @@
     }
 
     .trail-cell:hover:not(.active-trail) {
-      border-color: rgba(56, 189, 248, 0.6);
-      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(2, 132, 199, 0.6);
+      background: rgba(2, 132, 199, 0.08);
     }
 
     .trail-cell.checkpoint {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
+      border-color: #38bdf8;
+      color: #0369a1;
+      background: #e0f2fe;
     }
 
     .trail-cell.start-node {
-      border-color: var(--correct-bg);
+      border-color: var(--accent);
       color: #fff;
-      background: rgba(34, 197, 94, 0.25);
-      box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+      background: var(--accent);
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.35);
     }
 
     .trail-cell.end-node {
       border-color: var(--gold);
       color: #fff;
-      background: rgba(245, 158, 11, 0.25);
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+      background: var(--gold);
+      box-shadow: 0 2px 10px rgba(217, 119, 6, 0.35);
     }
 
     .trail-cell.active-trail {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25) 0%, rgba(34, 197, 94, 0.25) 100%);
+      background: #bae6fd;
       border-color: var(--accent);
-      color: #fff;
+      color: #0369a1;
     }
 
     .trail-cell.trail-head {
       background: var(--accent) !important;
-      border-color: #fff !important;
-      color: #0b0f19 !important;
+      border-color: #ffffff !important;
+      color: #ffffff !important;
       transform: scale(1.06);
-      box-shadow: 0 0 16px var(--accent);
+      box-shadow: 0 0 16px rgba(2, 132, 199, 0.5);
       z-index: 2;
     }
 
@@ -634,12 +1635,12 @@
     }
 
     .btn-trail-action {
-      background: rgba(36, 50, 76, 0.6);
+      background: #ffffff;
       border: 1px solid var(--border-color);
-      color: var(--text-color);
+      color: var(--text-muted);
       font-weight: 700;
       font-size: 0.85rem;
-      padding: 0.6rem 1.2rem;
+      padding: 0.55rem 1.15rem;
       border-radius: 8px;
       cursor: pointer;
       display: flex;
@@ -649,7 +1650,7 @@
     }
 
     .btn-trail-action:hover {
-      background: var(--card-hover);
+      background: #f1f5f9;
       border-color: var(--accent);
       color: var(--accent);
     }
@@ -657,8 +1658,8 @@
     .dead-end-alert {
       padding: 0.6rem 1rem;
       border-radius: 8px;
-      background: rgba(244, 63, 94, 0.15);
-      border: 1px solid rgba(244, 63, 94, 0.3);
+      background: #ffe4e6;
+      border: 1px solid #fecdd3;
       color: var(--danger);
       font-size: 0.85rem;
       font-weight: 700;
@@ -666,10 +1667,10 @@
     }
 
     .rules {
-      background-color: rgba(11, 15, 25, 0.6);
+      background-color: #f8fafc;
       border: 1px solid var(--border-color);
       padding: 12px 16px;
-      border-radius: 8px;
+      border-radius: 10px;
       width: 100%;
       box-sizing: border-box;
       font-size: 0.85rem;
@@ -680,30 +1681,408 @@
     .rules ul { margin: 0; padding-left: 18px; }
     .rules li { margin-bottom: 4px; }
 
+    /* Hint Button & Hinted Cell Styles */
+    .btn-hint-amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      border: none;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
+    }
+    .btn-hint-amber:hover { opacity: 0.9; transform: translateY(-1px); }
+    .matrix-input.hinted-cell {
+      background: #fef08a !important;
+      color: #854d0e !important;
+      font-weight: 900 !important;
+      border-radius: 6px;
+      box-shadow: inset 0 0 0 1px #eab308;
+    }
+
+    /* Daily Sweep Challenge Banner */
+    .daily-sweep-card {
+      background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+      border: 1.5px solid #86efac;
+      border-radius: 16px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem auto 0.5rem auto;
+      max-width: 600px;
+      width: 100%;
+      box-sizing: border-box;
+      box-shadow: 0 4px 14px rgba(34, 197, 94, 0.08);
+      text-align: left;
+    }
+    .sweep-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+    }
+    .sweep-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #166534;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .sweep-bonus-tag {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      border: 1px solid #fde68a;
+    }
+    .sweep-desc {
+      font-size: 0.85rem;
+      color: #d1fae5;
+      margin: 0 0 0.85rem 0;
+      line-height: 1.4;
+      font-weight: 600;
+    }
+    .sweep-progress-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: visible;
+    }
+    @media (max-width: 560px) {
+      .sweep-progress-bar {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+    }
+    .sweep-game-pill {
+      min-width: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #ffffff;
+      transition: all 0.18s ease;
+      box-sizing: border-box;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+    .sweep-game-pill:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+    .sweep-game-pill.completed {
+      background: #ecfdf5;
+      border-color: #34d399;
+      color: #064e3b;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    }
+    .sweep-pill-name {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sweep-pill-status { font-size: 0.95rem; }
+
+    /* Achievements & Badges Grid */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.75rem;
+    }
+    .badge-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.75rem 0.5rem;
+      text-align: center;
+      transition: all 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .badge-card.unlocked {
+      border-color: #fde047;
+      background: #fefce8;
+      box-shadow: 0 4px 10px rgba(234, 179, 8, 0.12);
+    }
+    .badge-card.locked {
+      opacity: 0.5;
+      filter: grayscale(1);
+      background: #f8fafc;
+    }
+    .badge-icon { font-size: 1.7rem; margin-bottom: 0.25rem; }
+    .badge-name { font-size: 0.78rem; font-weight: 800; color: var(--text-color); margin-bottom: 0.2rem; }
+    .badge-desc { font-size: 0.68rem; color: var(--text-muted); line-height: 1.25; }
+
+    /* Button Shop */
+    .btn-shop {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6) !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s;
+      box-shadow: 0 2px 8px rgba(236, 72, 153, 0.25);
+    }
+    .btn-shop:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* XP Progression Bar */
+    .xp-progress-box {
+      margin-top: 0.6rem;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 6px 12px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .xp-level-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #b45309;
+      display: flex;
+      justify-content: space-between;
+    }
+    .xp-bar-bg {
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 4px 0;
+    }
+    .xp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #eab308);
+      transition: width 0.3s ease;
+    }
+    .xp-text {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Daily Activity Calendar Heatmap */
+    .calendar-heatmap {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin-top: 0.5rem;
+    }
+    .heatmap-cell {
+      aspect-ratio: 1;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s;
+    }
+    .heatmap-cell:hover { transform: scale(1.15); z-index: 2; }
+    .heatmap-cell.l0 { background: #f1f5f9; }
+    .heatmap-cell.l1 { background: #bbf7d0; border-color: #86efac; }
+    .heatmap-cell.l2 { background: #4ade80; border-color: #22c55e; }
+    .heatmap-cell.l3 { background: #16a34a; border-color: #15803d; }
+    .heatmap-legend {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 0.4rem;
+    }
+    .legend-cell { width: 11px; height: 11px; border-radius: 2px; }
+    .legend-cell.l0 { background: #f1f5f9; border: 1px solid #cbd5e1; }
+    .legend-cell.l1 { background: #bbf7d0; }
+    .legend-cell.l2 { background: #4ade80; }
+    .legend-cell.l3 { background: #16a34a; }
+
+    /* Avatar Frames */
+    .frame-frame_cyan { box-shadow: 0 0 0 3px #06b6d4, 0 0 12px rgba(6, 182, 212, 0.6) !important; border-radius: 50%; }
+    .frame-frame_gold { box-shadow: 0 0 0 3px #eab308, 0 0 12px rgba(234, 179, 8, 0.6) !important; border-radius: 50%; }
+    .frame-frame_purple { box-shadow: 0 0 0 3px #a855f7, 0 0 12px rgba(168, 85, 247, 0.6) !important; border-radius: 50%; }
+    .frame-frame_ruby { box-shadow: 0 0 0 3px #ef4444, 0 0 12px rgba(239, 68, 68, 0.6) !important; border-radius: 50%; }
+
+    /* Player Custom Titles */
+    .player-custom-title {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #7c3aed;
+      background: #ede9fe;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-top: 3px;
+    }
+
+    /* Cosmetic Shop Modal Styles */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.75rem;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 4px;
+      margin-top: 0.75rem;
+    }
+    .shop-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+    .shop-card.equipped {
+      border-color: #22c55e;
+      background: #f0fdf4;
+    }
+    .shop-card-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 64px;
+      background: #f8fafc;
+      border-radius: 8px;
+      margin-bottom: 0.4rem;
+    }
+    .shop-card-title { font-weight: 800; font-size: 0.95rem; color: var(--text-color); }
+    .shop-card-desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.3; }
+    .shop-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 0.4rem; }
+
+    /* PvP Challenges & Activity Feed Styles */
+    .btn-challenge {
+      background: linear-gradient(135deg, #f59e0b, #ef4444) !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25);
+    }
+    .btn-challenge:hover { opacity: 0.92; transform: translateY(-1px); }
+
+    .activity-feed-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .feed-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.65rem 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      transition: all 0.2s;
+    }
+    .feed-card:hover { transform: translateX(2px); border-color: var(--accent); }
+    .feed-card-icon { font-size: 1.35rem; flex-shrink: 0; }
+    .feed-card-content { flex: 1; font-size: 0.85rem; line-height: 1.35; color: var(--text-color); }
+    .feed-card-time { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+
+    .challenge-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .challenge-card.pending { border-color: #f59e0b; background: #fffbeb; }
+    .challenge-card.won { border-color: #22c55e; background: #f0fdf4; }
+    .challenge-card.lost { border-color: #ef4444; background: #fef2f2; }
+    .challenge-active-banner {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+    }
+
     /* Leaderboard Container */
     .leaderboard-card {
       background: var(--card-bg);
       border: 1px solid var(--border-color);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 1.5rem;
       width: 100%;
+      box-shadow: 0 4px 16px rgba(148, 163, 184, 0.1);
     }
     .leaderboard-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
     .leaderboard-table th, .leaderboard-table td {
       padding: 0.75rem;
       text-align: left;
-      border-bottom: 1px solid var(--border-color);
       font-size: 0.9rem;
     }
-    .leaderboard-table th { color: var(--text-muted); font-weight: 600; }
+    .leaderboard-table th { color: var(--text-muted); font-weight: 700; border-bottom: 2px solid var(--border-color); }
+    .leaderboard-table td { border-bottom: 1px solid #f1f5f9; color: var(--text-color); }
+    .leaderboard-row-me { background: rgba(2, 132, 199, 0.07) !important; font-weight: 600; }
+    .you-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #0284c7;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      margin-left: 6px;
+      display: inline-block;
+    }
 
     /* Locked Box */
     .locked-view {
       padding: 3.5rem 1.5rem;
       text-align: center;
-      border: 1px dashed var(--border-color);
-      border-radius: 16px;
-      background: rgba(21, 29, 47, 0.4);
+      border: 1px dashed #cbd5e1;
+      border-radius: 18px;
+      background: #f8fafc;
+      width: 100%;
+    }
+
+    /* Daily Challenge Completed View */
+    .daily-completed-view {
+      padding: 3rem 1.5rem;
+      text-align: center;
+      border: 1px solid #bbf7d0;
+      border-radius: 18px;
+      background: #f0fdf4;
       width: 100%;
     }
 
@@ -711,29 +2090,35 @@
        PIN AUTH MODAL
        ========================================================================= */
     .modal-overlay {
-      position: fixed;
+      position: fixed !important;
       top: 0;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(15, 23, 42, 0.5);
       backdrop-filter: blur(8px);
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      z-index: 100;
-      padding: 1rem;
+      z-index: 1000;
+      padding: 1.5rem 1rem;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .modal-card {
-      background: var(--card-bg);
+      background: #ffffff;
       border: 1px solid var(--border-color);
-      border-radius: 18px;
-      max-width: 440px;
+      border-radius: 20px;
+      max-width: 460px;
       width: 100%;
-      padding: 2rem;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      padding: 2.25rem 2rem;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
       position: relative;
+      margin: auto 0;
+      max-height: calc(100vh - 3rem);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     .modal-close {
@@ -743,13 +2128,15 @@
       background: transparent;
       border: none;
       color: var(--text-muted);
-      font-size: 1.5rem;
+      font-size: 1.6rem;
       cursor: pointer;
+      line-height: 1;
     }
+    .modal-close:hover { color: var(--text-color); }
 
     .modal-tabs {
       display: flex;
-      background: rgba(11, 15, 25, 0.7);
+      background: #f1f5f9;
       border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 4px;
@@ -779,8 +2166,8 @@
     }
     .modal-tab-btn.active {
       background: var(--accent);
-      color: #0b0f19;
-      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
     }
 
     .form-group {
@@ -798,31 +2185,32 @@
 
     .form-group label {
       font-size: 0.85rem;
-      font-weight: 600;
-      color: #cbd5e1;
+      font-weight: 700;
+      color: #334155;
     }
 
     .pin-match-indicator {
       font-size: 0.75rem;
-      font-weight: 600;
+      font-weight: 700;
       transition: color 0.2s;
     }
     .pin-match-indicator.match { color: var(--correct-bg); }
     .pin-match-indicator.mismatch { color: var(--danger); }
 
     .form-input {
-      background: rgba(11, 15, 25, 0.8);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
       padding: 0.75rem 1rem;
-      color: #fff;
+      color: #0f172a;
       font-size: 1rem;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     .form-input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+      background: #ffffff;
     }
 
     /* 4-Digit Security PIN Box Component */
@@ -842,15 +2230,15 @@
 
     .pin-digit-slot {
       flex: 1;
-      height: 52px;
+      height: 54px;
       max-width: 64px;
-      background: rgba(11, 15, 25, 0.8);
-      border: 1px solid var(--border-color);
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
       border-radius: 10px;
       font-size: 1.5rem;
       font-weight: 800;
       text-align: center;
-      color: var(--text-color);
+      color: #0f172a;
       outline: none;
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
       caret-color: var(--accent);
@@ -859,23 +2247,23 @@
 
     .pin-digit-slot:focus {
       border-color: var(--accent);
-      background: rgba(21, 29, 47, 0.9);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
       transform: translateY(-1px);
     }
 
     .pin-digit-slot.filled {
-      border-color: rgba(56, 189, 248, 0.5);
-      background: rgba(15, 23, 42, 0.95);
+      border-color: var(--accent);
+      background: #f0f9ff;
     }
 
     .btn-toggle-eye {
-      background: rgba(11, 15, 25, 0.8);
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #64748b;
       border-radius: 10px;
       width: 44px;
-      height: 52px;
+      height: 54px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -886,14 +2274,15 @@
     .btn-toggle-eye:hover {
       border-color: var(--accent);
       color: var(--accent);
+      background: #ffffff;
     }
 
     .auth-submit-btn {
       width: 100%;
       padding: 0.85rem;
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--accent);
-      color: #0b0f19;
+      color: #ffffff;
       font-weight: 800;
       font-size: 0.95rem;
       border: none;
@@ -906,9 +2295,9 @@
       gap: 0.5rem;
     }
     .auth-submit-btn:hover:not(:disabled) {
-      opacity: 0.92;
+      background: #0369a1;
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3);
     }
     .auth-submit-btn:disabled {
       opacity: 0.6;
@@ -918,8 +2307,8 @@
     .btn-spinner {
       width: 18px;
       height: 18px;
-      border: 2px solid rgba(11, 15, 25, 0.2);
-      border-top-color: #0b0f19;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
       border-radius: 50%;
       animation: spin 0.6s linear infinite;
       display: inline-block;
@@ -948,7 +2337,7 @@
       margin-left: 0.25rem;
     }
     .link-switch-auth:hover {
-      color: #fff;
+      color: #0f172a;
     }
 
     .modal-notice {
@@ -958,7 +2347,7 @@
       margin-top: 1.25rem;
       line-height: 1.45;
       padding-top: 0.75rem;
-      border-top: 1px solid rgba(36, 50, 76, 0.5);
+      border-top: 1px solid var(--border-color);
     }
 
     .feedback-banner {
@@ -972,141 +2361,1339 @@
       line-height: 1.4;
     }
     .feedback-error {
-      background: rgba(244, 63, 94, 0.12);
-      color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: #ffe4e6;
+      color: #e11d48;
+      border: 1px solid #fecdd3;
     }
     .feedback-success {
-      background: rgba(34, 197, 94, 0.12);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
     }
+
+    /* Profile, Friends & Streaks Styles */
+    .profile-info-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 1.25rem;
+    }
+    .profile-avatar-large {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+    .profile-header-details h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-color);
+    }
+    .profile-header-details p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .profile-section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-color);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .streaks-grid,
+    .streaks-scroll-container {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      padding: 0.35rem 0.15rem 0.65rem 0.15rem;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 1.25rem;
+    }
+    .streaks-grid::-webkit-scrollbar,
+    .streaks-scroll-container::-webkit-scrollbar {
+      height: 6px;
+    }
+    .streaks-grid::-webkit-scrollbar-thumb,
+    .streaks-scroll-container::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .streak-card {
+      flex: 0 0 130px;
+      scroll-snap-align: start;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.75rem 0.5rem;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s ease;
+    }
+    .streak-card:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+    }
+    .streak-card .game-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .streak-card .streak-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #ea580c;
+      margin-top: 0.25rem;
+    }
+    .friends-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 0.5rem;
+    }
+    .add-friend-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .add-friend-row input {
+      flex: 1;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.85rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: #ffffff;
+      outline: none;
+    }
+    .add-friend-row input:focus {
+      border-color: var(--accent);
+    }
+    .add-friend-row button {
+      padding: 0.55rem 1rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .friends-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .friend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+    }
+    .friend-item .friend-name {
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--accent);
+    }
+    .friend-item .friend-name:hover {
+      text-decoration: underline;
+    }
+    .btn-remove-friend {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .btn-remove-friend:hover {
+      color: var(--danger);
+      background: #fee2e2;
+    }
+    .public-profile-desc {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem;
+      font-size: 0.92rem;
+      color: var(--text-color);
+      line-height: 1.5;
+      margin: 1rem 0;
+      min-height: 60px;
+      word-break: break-word;
+    }
+
+    .btn-install-pwa {
+      width: 100%;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      color: var(--text-color);
+      text-align: left;
+    }
+    .btn-install-pwa:hover {
+      background: #f0f9ff;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15);
+    }
+
+    /* =========================================================================
+       MOBILE & TABLET RESPONSIVE ENHANCEMENTS
+       ========================================================================= */
+    @media (max-width: 640px) {
+      header.site-header {
+        padding: 0.65rem 0.85rem;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+      }
+      .header-left {
+        gap: 0.6rem;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .brand {
+        font-size: 1.35rem;
+        gap: 0.5rem;
+      }
+      .brand-logo-img {
+        height: 36px;
+      }
+      .player-search-wrapper {
+        flex: 1;
+        max-width: 150px;
+        min-width: 100px;
+      }
+      .player-search-input {
+        padding: 0.35rem 0.65rem;
+        font-size: 0.78rem;
+      }
+      .nav-actions {
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+      .badge {
+        padding: 0.28rem 0.55rem;
+        font-size: 0.75rem;
+      }
+      .btn-profile {
+        padding: 0.28rem 0.55rem;
+        font-size: 0.75rem;
+      }
+      .btn-lock {
+        padding: 0.28rem 0.5rem;
+        font-size: 0.75rem;
+      }
+      main {
+        padding: 0 0.85rem;
+        margin: 1rem auto 2.5rem auto;
+        gap: 1.75rem;
+      }
+      .hero-clean {
+        padding: 1.75rem 0.5rem 1rem 0.5rem;
+      }
+      .hero-title-clean {
+        font-size: 2.25rem;
+      }
+      .hero-tagline {
+        font-size: 0.95rem;
+        margin-bottom: 1.25rem;
+      }
+      .game-search-bar input {
+        padding: 0.65rem 1.15rem;
+        font-size: 0.88rem;
+      }
+      .games-scroll-container,
+      .games-grid-container {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px;
+        padding: 0.25rem 0 1rem 0;
+      }
+      .game-card-box {
+        width: 100%;
+        border-radius: 18px;
+      }
+      .modal-card {
+        padding: 1.25rem 1rem;
+        max-width: 95vw;
+        border-radius: 16px;
+      }
+      .game-card {
+        padding: 16px 12px;
+        border-radius: 14px;
+      }
+      .score-board {
+        padding: 8px 10px;
+        font-size: 0.82rem;
+      }
+      /* Wordle mobile responsiveness */
+      .board {
+        gap: 4px;
+      }
+      .row {
+        gap: 4px;
+      }
+      .cell {
+        width: 44px;
+        height: 44px;
+        font-size: 1.35rem;
+        border-radius: 6px;
+      }
+      .key {
+        height: 42px;
+        min-width: 26px;
+        font-size: 0.78rem;
+      }
+      .key.wide {
+        flex: 1.3;
+        font-size: 0.7rem;
+      }
+      /* Number Grid mobile responsiveness */
+      .matrix-cell {
+        width: 44px;
+        height: 44px;
+        font-size: 1.1rem;
+      }
+      .matrix-target {
+        width: 44px;
+        height: 44px;
+        font-size: 0.9rem;
+      }
+      /* Number Trail mobile responsiveness */
+      .trail-board {
+        padding: 8px;
+        gap: 6px;
+      }
+      .trail-cell {
+        width: 46px;
+        height: 46px;
+        font-size: 1.15rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .cell {
+        width: 38px;
+        height: 38px;
+        font-size: 1.2rem;
+      }
+      .key {
+        height: 38px;
+        min-width: 22px;
+        font-size: 0.72rem;
+      }
+      .matrix-cell, .matrix-target {
+        width: 38px;
+        height: 38px;
+        font-size: 0.95rem;
+      }
+      .trail-cell {
+        width: 40px;
+        height: 40px;
+        font-size: 1rem;
+      }
+    }
+
+    /* Details and Summary marker reset to prevent duplicate arrow indicators */
+    details summary::-webkit-details-marker {
+      display: none !important;
+    }
+    details summary::marker {
+      display: none !important;
+      content: "";
+    }
+    summary {
+      list-style: none !important;
+      list-style-type: none !important;
+    }
+
+    /* Breadcrumb navigation for dedicated game and policy pages */
+    .breadcrumb-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      padding: 0 0.25rem;
+    }
+    .breadcrumb-link {
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 0.15s;
+      cursor: pointer;
+    }
+    .breadcrumb-link:hover { text-decoration: underline; color: var(--accent-hover); }
+    .breadcrumb-sep { color: #94a3b8; font-size: 0.75rem; }
+    .breadcrumb-current { color: var(--text-color); }
+
+    /* Responsive AdSense-Compliant Ad Banner Layouts */
+    .ad-banner-wrapper {
+      width: 100%;
+      max-width: 728px;
+      margin: 1.25rem auto;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-sizing: border-box;
+    }
+    .ad-banner-label {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 5px;
+      user-select: none;
+    }
+    .ad-banner-slot {
+      width: 100%;
+      min-height: 90px;
+      background: rgba(248, 250, 252, 0.7);
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      overflow: hidden;
+      transition: min-height 0.2s ease;
+    }
+    .top-header-ad { margin: 0.75rem auto 1.25rem auto; }
+    .in-content-ad { margin: 1.5rem auto 1.5rem auto; }
+    .bottom-footer-ad { margin: 2rem auto 1rem auto; }
+    @media (max-width: 640px) {
+      .ad-banner-slot { min-height: 60px; border-radius: 8px; }
+      .in-content-ad .ad-banner-slot { min-height: 250px; } /* Fits 300x250 mobile rectangle */
+    }
+
+    /* Static On-Page Indexable Game Rules Dropdown (Directly Below Game Canvas) */
+    .game-rules-details {
+      margin-top: 1.75rem;
+      background: #f8fafc;
+      border: 1.5px solid var(--border-color);
+      border-radius: 18px;
+      padding: 1.15rem 1.4rem;
+      box-shadow: 0 4px 16px rgba(148, 163, 184, 0.08);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .game-rules-details[open] {
+      border-color: #93c5fd;
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.08);
+    }
+    .game-rules-details.highlight-pulse {
+      animation: rulesPulse 1.2s ease-in-out;
+    }
+    @keyframes rulesPulse {
+      0%, 100% { border-color: #93c5fd; }
+      50% { border-color: #0284c7; box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.25); }
+    }
+    .game-rules-summary {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      outline: none;
+      list-style: none;
+    }
+    .game-rules-summary::-webkit-details-marker { display: none; }
+    .rules-summary-toggle {
+      font-size: 0.78rem;
+      color: var(--accent);
+      transition: transform 0.2s ease;
+    }
+    .game-rules-details[open] .rules-summary-toggle {
+      transform: rotate(180deg);
+    }
+    .game-rules-body {
+      margin-top: 1.2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-color);
+      color: #334155;
+      font-size: 0.94rem;
+      line-height: 1.68;
+    }
+    .game-rules-body h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 1.2rem 0 0.4rem 0;
+    }
+    .game-rules-body h3:first-child { margin-top: 0; }
+    .game-rules-body p { margin-bottom: 0.85rem; }
+    .game-rules-body ul { padding-left: 1.4rem; margin-bottom: 0.85rem; }
+    .game-rules-body li { margin-bottom: 0.35rem; }
+
+    /* Static Dedicated Policy & About Pages Views */
+    .static-content-page {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2.25rem;
+      box-shadow: 0 4px 20px rgba(148, 163, 184, 0.08);
+      margin: 0 auto;
+      max-width: 860px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    @media (max-width: 640px) {
+      .static-content-page { padding: 1.5rem 1.15rem; }
+    }
+    .static-content-page h1 {
+      font-size: 2.2rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+      color: #0f172a;
+    }
+    .static-page-meta {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.75rem;
+    }
+    .static-content-page h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 1.75rem 0 0.5rem 0;
+    }
+    .static-content-page p { margin-bottom: 1rem; color: #334155; line-height: 1.68; }
+    .static-content-page ul { padding-left: 1.4rem; margin-bottom: 1rem; color: #334155; }
+    .static-content-page li { margin-bottom: 0.4rem; }
+    .static-policy-alert {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 1.25rem 0;
+      color: #166534;
+    }
+
+    /* Site Footer (Compliant with Google AdSense Policies) */
+    .site-footer {
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 3rem 1.5rem 2rem 1.5rem;
+      margin-top: 4rem;
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .footer-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 2.5rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 680px) {
+      .footer-container { grid-template-columns: 1fr; gap: 1.75rem; }
+    }
+    .footer-col h4 {
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 0.9rem;
+    }
+    .footer-col p { font-size: 0.86rem; line-height: 1.55; color: #94a3b8; margin: 0; }
+    .footer-col ul { list-style: none; padding: 0; margin: 0; }
+    .footer-col li { margin-bottom: 0.5rem; }
+    .footer-col a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.88rem;
+      transition: color 0.15s;
+      cursor: pointer;
+    }
+    .footer-col a:hover { color: #ffffff; text-decoration: underline; }
+    .footer-bottom {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.82rem;
+    }
+    .footer-bottom a { color: #94a3b8; text-decoration: none; }
+    .footer-bottom a:hover { color: #ffffff; text-decoration: underline; }
   </style>
 </head>
 <body>
 
   <!-- Top Sticky Navigation Bar -->
   <header class="site-header">
-    <div class="brand" id="brand-logo">
-      <span>🎮</span>
-      <span>GAMIFY</span>
+    <div class="header-left">
+      <div class="brand" id="brand-logo">
+        <img src="/images/gamify-logo.png" alt="Gamify" class="brand-logo-img" />
+        <span class="brand-title">Gamify</span>
+      </div>
+      <div class="player-search-wrapper">
+        <input type="text" id="player-search-input" class="player-search-input" placeholder="🔍 Search player..." autocomplete="off" />
+        <div id="player-search-dropdown" class="player-search-dropdown hidden"></div>
+      </div>
     </div>
 
     <div class="nav-actions">
-      <!-- Authenticated Badges -->
+      <!-- Authenticated Badges with Gamify Logo Vibe -->
       <div id="auth-state-logged-in" class="nav-actions hidden">
-        <div class="badge">🪙 Coins: <span id="coin-balance">100</span></div>
-        <div class="badge">🔥 Streak: <span id="streak-count">0</span></div>
-        <div class="badge" style="color: var(--accent);">👤 <span id="nav-user-name">Player</span></div>
-        <button class="btn-lock" id="btn-logout" title="Lock your profile and exit session">Lock 🔒</button>
+        <div class="badge badge-coins">🪙 Coins: <span id="coin-balance">100</span></div>
+        <div class="badge badge-xp" id="header-xp-badge">⭐ <span id="header-user-level">Lvl 1</span></div>
+        <button class="btn-profile" id="btn-open-profile" title="View your profile, streaks & followers">👤 <span id="nav-user-name">Player</span></button>
       </div>
 
       <!-- Unauthenticated State -->
-      <div id="auth-state-logged-out">
+      <div id="auth-state-logged-out" style="display: flex; gap: 0.5rem; align-items: center;">
         <button class="btn-login" id="btn-open-auth">🔑 Login / Register</button>
       </div>
     </div>
   </header>
 
   <main>
+    <!-- Google AdSense Responsive Top Banner (Policy Compliant & CLS Safe) -->
+    <div class="ad-banner-wrapper top-header-ad" id="ad-slot-header">
+      <span class="ad-banner-label">Advertisement</span>
+      <div class="ad-banner-slot" id="adsense-top-banner"></div>
+    </div>
+
     <!-- ================================================================= -->
-    <!-- VIEW 1: FRONT PAGE (WEBSITE DESCRIPTION & SCROLLABLE GAMES)       -->
+    <!-- VIEW 1: FRONT PAGE (HERO FEATURES ROW & APP ICON GAMES)           -->
     <!-- ================================================================= -->
     <section id="front-page-view">
-      <!-- Website Hero & Description -->
-      <div class="hero-section">
-        <span class="hero-tag">Minimalist Daily Puzzle Gaming</span>
-        <h1 class="hero-title">One Daily Puzzle.<br/>Globally Synchronized.</h1>
-        <p class="hero-description">
-          Welcome to Gamify! Every calendar day at 00:00 UTC, a fresh deterministic puzzle is generated directly in your browser. Solve daily challenges to earn coins, maintain your streaks, unlock locked games, and conquer elite difficulty tiers. Your profile stays logged in for 7 days with a secure 4-digit PIN.
-        </p>
-        <div class="feature-pills">
-          <div class="pill-item">⚡ 0-Worker Generation</div>
-          <div class="pill-item">🪙 Daily Coin Economy</div>
-          <div class="pill-item">🔒 Weekly 4-Digit PIN Security</div>
+      <!-- Hero Features Row: Daily Sweep (50%) + World Wars (50%) -->
+      <div class="hero-features-row">
+        <!-- Daily Sweep Challenge Tracker Card (Rectangular Banner) -->
+        <div id="daily-sweep-card" class="feature-square-card sweep-card">
+          <div class="sweep-header">
+            <span class="sweep-title" style="color: #ffffff; font-weight: 900;">🏆 Daily Sweep</span>
+            <span id="sweep-bonus-tag" class="sweep-bonus-tag" style="background:#fef08a; color:#854d0e; border:1px solid #facc15; font-weight:800; font-size:0.78rem; box-shadow:0 2px 8px rgba(250,204,21,0.35);">+50 Bonus Coins 🪙</span>
+          </div>
+          <p id="sweep-status-desc" class="sweep-desc">Solve today's puzzles to claim +50 Bonus Coins 🪙</p>
+          <div class="sweep-progress-bar" id="sweep-progress-bar">
+            <!-- Populated dynamically with all games grid -->
+          </div>
+        </div>
+
+        <!-- World Wars Card (Cubic Shape) -->
+        <div id="world-wars-card" class="feature-square-card world-wars-card">
+          <div class="sweep-header">
+            <span class="sweep-title" style="color: #ffffff; font-weight: 900;">⚔️ World Wars</span>
+            <span class="sweep-bonus-tag" style="background:#fee2e2; color:#b91c1c; border-color:#fca5a5; font-weight:800; box-shadow:0 2px 8px rgba(239,68,68,0.4);">Live Season 🔥</span>
+          </div>
+          <p class="sweep-desc" style="color: #fed7aa; font-weight: 600;">Climb the world podium and conquer weekly seasons ⚔️</p>
+          <div class="world-wars-preview-row">
+            <div class="world-wars-stat-pill">
+              <span>🏆 Global Rank</span>
+              <strong id="world-wars-my-rank">#--</strong>
+            </div>
+            <div class="world-wars-stat-pill">
+              <span>⚔️ Active</span>
+              <strong id="world-wars-week-label">Season 2026-W44</strong>
+            </div>
+          </div>
+          <button type="button" class="btn-enter-world-wars" id="btn-open-world-wars">Enter World Wars ⚔️</button>
         </div>
       </div>
 
-      <!-- Scrollable Games Available List -->
-      <div class="games-section">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title"><span>🎮</span> Available Games</h2>
-            <p class="section-subtitle">Browse through our modular puzzle games. Click to play or unlock with earned coins.</p>
-          </div>
-          <span class="scroll-hint">Swipe or Scroll ➔</span>
-        </div>
+      <!-- Game Search Bar (Placed below Daily Sweep and World Wars) -->
+      <div class="game-search-bar" style="margin: 1.25rem auto 1.25rem auto;">
+        <input type="text" id="game-search-input" placeholder="🔍 Search games..." autocomplete="off" />
+      </div>
 
-        <div class="games-scroll-container" id="games-scroll-list">
-          <!-- Rendered dynamically from modular games registry -->
-        </div>
+      <!-- Games Available List (App-Icon Square Grid: 2 for mobile, 3 for desktop) -->
+      <div class="games-scroll-container" id="games-scroll-list">
+        <!-- Rendered dynamically from modular games registry -->
       </div>
     </section>
 
     <!-- ================================================================= -->
-    <!-- VIEW 2: ACTIVE GAME ARENA                                         -->
+    <!-- VIEW 2: ACTIVE GAME (IMAGE 2 LAUNCHER & ARENA)                    -->
     <!-- ================================================================= -->
     <section id="game-view" class="hidden">
-      <div class="game-top-bar">
-        <button class="back-btn" id="back-to-home-btn">
-          ← Back to Front Page
-        </button>
-        <div id="game-badge" class="badge" style="color: var(--accent);">Daily Active</div>
-      </div>
+      <div class="game-view-desktop-wrapper">
+        <!-- Desktop Left Side Ad Rail (Requirement 6 & Image 4) -->
+        <aside class="desktop-side-ad-rail" aria-label="Advertisement">
+          <span class="ad-banner-label">Advertisement</span>
+          <div class="desktop-side-ad-box">Responsive Vertical Banner</div>
+        </aside>
 
-      <!-- Difficulty Tier Tabs -->
-      <div class="tabs" id="tier-tabs">
-        <button class="tab-btn active" data-tier="easy">Easy</button>
-        <button class="tab-btn" data-tier="medium">Medium</button>
-        <button class="tab-btn" data-tier="hard">Hard</button>
-        <button class="tab-btn" data-tier="playground">Unlimited Playground</button>
-      </div>
+        <!-- Center Game Content -->
+        <div class="game-view-center-content">
+          <!-- Mobile Game Top Ad Banner (Image 4) -->
+          <div class="mobile-game-top-ad">
+            <span class="ad-banner-label">Advertisement</span>
+            <div class="mobile-ad-box"></div>
+          </div>
 
-      <!-- Locked Game or Tier Banner -->
-      <div id="locked-tier-container" class="locked-view hidden">
-        <div style="font-size: 3rem; margin-bottom: 0.5rem;">🔒</div>
-        <h3 id="locked-banner-title" style="margin-bottom: 0.5rem; font-size: 1.35rem;">Locked</h3>
-        <p id="locked-banner-desc" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; max-width: 450px; margin-left: auto; margin-right: auto;">
-          Unlock this challenge using your earned coins to access harder puzzles and bigger rewards.
-        </p>
-        <button id="unlock-action-btn" class="game-action-btn btn-unlock-gold" style="max-width: 240px; margin: 0 auto;">
-          Unlock with Coins 🪙
-        </button>
-      </div>
-
-      <!-- Active Game Card Container -->
-      <div id="active-game-container" class="game-card">
-        <div class="score-board">
-          <div>Total Score: <span id="total-score">0</span></div>
-          <div>Games Won: <span id="games-won">0</span></div>
+          <!-- 2A. Difficulty Launcher Screen (Image 2 style) -->
+          <div id="game-launcher-screen" class="launcher-screen">
+        <div class="breadcrumb-nav" style="width: 100%; max-width: 480px; justify-content: flex-start;">
+          <a href="/" class="breadcrumb-link btn-route-home">Home</a>
+          <span class="breadcrumb-sep">›</span>
+          <a href="/" class="breadcrumb-link btn-route-home">Games</a>
+          <span class="breadcrumb-sep">›</span>
+          <span class="breadcrumb-current" id="breadcrumb-launcher-title">Word Guess</span>
         </div>
 
-        <div class="controls">
-          <button class="reset-btn" id="new-game-btn">New Game</button>
-          <div id="status" class="status">Attempt 1 of 6</div>
+        <div class="launcher-top-bar">
+          <button type="button" class="launcher-circle-btn" id="btn-launcher-back" title="Back to Games">‹</button>
+          <h2 class="launcher-title" id="launcher-game-title">GAME TITLE</h2>
+          <button type="button" class="launcher-circle-btn" id="btn-launcher-help-top" title="Rules & Help">?</button>
         </div>
 
-        <!-- Dynamic Game Arena Canvas / Board -->
-        <div id="game-arena-content">
-          <!-- Wordle or Number Grid board rendered dynamically -->
+        <p class="launcher-tagline" id="launcher-game-desc">Game objective description</p>
+
+        <!-- Dynamic Difficulty Emoji Avatar -->
+        <div class="launcher-avatar-container" id="launcher-diff-avatar">😼</div>
+
+        <!-- Difficulty Title -->
+        <div class="launcher-difficulty-title" id="launcher-diff-title">MEDIUM</div>
+
+        <!-- Interactive Capsule Slider (Image 2 style: 3 stops) -->
+        <div class="launcher-slider-container">
+          <div class="launcher-slider-track" id="launcher-slider-track">
+            <div class="launcher-slider-fill" id="launcher-slider-fill"></div>
+            <div class="launcher-slider-stops">
+              <div class="launcher-slider-stop"></div>
+              <div class="launcher-slider-stop"></div>
+              <div class="launcher-slider-stop"></div>
+            </div>
+            <div class="launcher-slider-knob" id="launcher-slider-knob"></div>
+          </div>
+          <div class="launcher-slider-hint">Drag or tap to adjust difficulty</div>
         </div>
 
-        <!-- Rules & Scoring Footer -->
-        <div class="rules" id="game-rules-box">
-          <!-- Populated dynamically based on active game -->
+        <!-- Infinite Mode Status or Unlock Row -->
+        <div id="launcher-infinite-status-row" style="margin-bottom: 1.25rem;">
+          <!-- Injected dynamically -->
+        </div>
+
+        <!-- Actions Row: PLAY only (single help button kept at top-right) -->
+        <div class="launcher-actions-row">
+          <button type="button" class="launcher-btn-play" id="launcher-btn-play">PLAY</button>
         </div>
       </div>
 
-      <!-- Live Leaderboard Container -->
+      <!-- 2B. Active Arena Screen (Shown when clicking PLAY) -->
+      <div id="game-arena-screen" class="hidden">
+        <div class="breadcrumb-nav">
+          <a href="/" class="breadcrumb-link btn-route-home">Home</a>
+          <span class="breadcrumb-sep">›</span>
+          <a href="/" class="breadcrumb-link btn-route-home">Games</a>
+          <span class="breadcrumb-sep">›</span>
+          <span class="breadcrumb-current" id="breadcrumb-arena-title">Word Guess</span>
+        </div>
+
+        <div class="game-top-bar" style="margin-bottom: 0.75rem;">
+          <button class="back-btn" id="btn-back-to-modes">
+            ‹ Change Difficulty
+          </button>
+          <div id="game-badge" class="badge" style="color: var(--accent);">Daily Active</div>
+        </div>
+
+        <!-- Hidden legacy tier tabs kept for accessibility/shortcuts -->
+        <div class="tabs hidden" id="tier-tabs">
+          <button class="tab-btn active" data-tier="easy">Easy</button>
+          <button class="tab-btn" data-tier="medium">Medium</button>
+          <button class="tab-btn" data-tier="hard">Hard</button>
+          <button class="tab-btn" data-tier="playground">Unlimited Playground</button>
+        </div>
+
+        <!-- Locked Game or Tier Banner -->
+        <div id="locked-tier-container" class="locked-view hidden">
+          <div style="font-size: 3rem; margin-bottom: 0.5rem;">🔒</div>
+          <h3 id="locked-banner-title" style="margin-bottom: 0.5rem; font-size: 1.35rem;">Locked</h3>
+          <p id="locked-banner-desc" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; max-width: 450px; margin-left: auto; margin-right: auto;">
+            Unlock this challenge using your earned coins to access harder puzzles and bigger rewards.
+          </p>
+          <button id="unlock-action-btn" class="game-action-btn btn-unlock-gold" style="max-width: 240px; margin: 0 auto;">
+            Unlock with Coins 🪙
+          </button>
+        </div>
+
+        <!-- Active Game Card Container -->
+        <div id="active-game-container" class="game-card">
+          <!-- Active Challenge Playing Banner -->
+          <div id="active-challenge-banner" class="challenge-active-banner hidden">
+            <span id="active-challenge-text">⚔️ Head-to-Head Challenge: Beat Target Score!</span>
+            <button id="btn-cancel-challenge-play" type="button" style="background: rgba(0,0,0,0.25); border: none; color: #fff; border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 0.75rem;">Exit Challenge</button>
+          </div>
+
+          <div class="score-board">
+            <div>Total Score: <span id="total-score">0</span></div>
+            <div>⏱️ Timer: <span id="game-timer" style="color:var(--accent); font-family:monospace; font-weight:800;">00:00</span></div>
+            <div>⚡ Speed: <span id="speed-bonus-indicator" style="color:var(--correct-bg); font-weight:800;">+50 Pts</span></div>
+          </div>
+
+          <div class="controls">
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+              <button class="reset-btn" id="new-game-btn">New Game</button>
+              <button type="button" class="btn-hint" id="btn-game-hint">💡 Hint (<span id="hint-cost-label">10</span> 🪙)</button>
+              <button type="button" class="btn-rules" id="btn-open-rules">📖 Game Rules</button>
+              <span id="arena-infinite-slot"></span>
+            </div>
+            <div id="status" class="status">Attempt 1 of 6</div>
+          </div>
+
+          <!-- Dynamic Game Arena Canvas / Board -->
+          <div id="game-arena-content">
+            <!-- Word Guess, Number Grid, or Number Trail board rendered dynamically -->
+          </div>
+
+          <!-- Responsive In-Content Ad Placement (Google AdSense Policy Compliant) -->
+          <div class="ad-banner-wrapper in-content-ad" id="ad-slot-game-incontent">
+            <span class="ad-banner-label">Advertisement</span>
+            <div class="ad-banner-slot" id="adsense-game-mid-slot"></div>
+          </div>
+
+          <!-- Static Indexable Written Rules & Instructions (Directly Below Game Canvas for SEO/AdSense) -->
+          <details id="game-static-rules-dropdown" class="game-rules-details">
+            <summary class="game-rules-summary">
+              <span style="display:flex; align-items:center; gap:0.5rem;">
+                <span>📖</span>
+                <span id="rules-summary-title">How to Play Word Guess</span>
+              </span>
+              <span class="rules-summary-toggle">▼</span>
+            </summary>
+            <div id="game-static-rules-content" class="game-rules-body">
+              <h3>Goal and Daily Challenge Overview</h3>
+              <p>Word Guess is an engaging linguistic deduction puzzle where your mission is to discover a hidden 5-letter mystery word within six strategic attempts. Every puzzle is generated deterministically each calendar day at 00:00 UTC, providing an identical, fair challenge for players worldwide without network latency.</p>
+
+              <h3>Color Code Definitions & Feedback System</h3>
+              <p>After submitting each 5-letter word guess, the tile background colors change to provide precise deductive feedback:</p>
+              <ul>
+                <li><strong style="color: #10b981;">🟩 Green (Correct Position):</strong> The letter appears in the secret word and is placed in the exact right column.</li>
+                <li><strong style="color: #f59e0b;">🟨 Yellow (Present in Word):</strong> The letter is part of the secret mystery word, but it is currently located in a different slot.</li>
+                <li><strong style="color: #64748b;">⬛ Grey / Dark (Absent):</strong> The letter does not appear anywhere in the target word for this daily puzzle.</li>
+              </ul>
+
+              <h3>Controls and Input Mechanics</h3>
+              <p>You can type your guesses using your physical keyboard (letters A through Z, Backspace to delete, and Enter to submit your attempt) or by tapping the on-screen responsive touch keyboard. Each submitted guess must be a legitimate 5-letter English word from the curated vocabulary dictionary. The cursor highlights the current cell automatically for fast, intuitive typing.</p>
+
+              <h3>Difficulty Tiers and Infinite Mode</h3>
+              <p>Gamify features three progressive difficulty levels: <strong>Easy</strong> grants you 6 attempts, <strong>Medium</strong> tightens the margin to 5 attempts, and <strong>Hard</strong> challenges wordmasters with only 4 attempts. When you unlock <strong>Infinite Mode</strong> with your earned coins, you can play limitless randomly generated 5-letter puzzles anytime without waiting for the daily midnight UTC reset.</p>
+
+              <h3>Proven Strategies and Pro Tips</h3>
+              <p>Begin your game with vowel-heavy anchor words containing high-frequency consonants such as "CRANE", "SLATE", "AUDIO", or "ROAST" to test the most common vowels (A, E, I, O) and consonants (R, S, T, L, N). Avoid re-using letters marked grey in subsequent attempts. Use your second attempt to explore remaining vowels before committing to candidate word patterns.</p>
+
+              <h3>Scoring, Speed Bonuses and Daily Streaks</h3>
+              <p>Solving on your 1st attempt awards 600 points, 2nd try = 500 pts, 3rd try = 400 pts, down to 100 pts for a 6th-try solve. Additional Speed Bonus points (+50 pts for under 30s, +25 pts for under 60s, +10 pts for under 120s) reward quick thinkers. Consecutive daily solves build active streaks that yield bonus coins!</p>
+            </div>
+          </details>
+
+          <!-- Hidden container to retain rules text for the modal -->
+          <div class="rules hidden" id="game-rules-box">
+            <!-- Populated dynamically based on active game -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Leaderboard Container (In-Game: Daily & Friends only) -->
       <div class="leaderboard-card" style="margin-top: 1.5rem;">
         <div class="tabs">
-          <button class="tab-btn active" id="btn-daily-tab">Today's Daily Leaderboard</button>
-          <button class="tab-btn" id="btn-global-tab">Global Averages (20+ Plays)</button>
+          <button class="tab-btn active" id="btn-daily-tab">📅 Today's Daily Standings</button>
+          <button class="tab-btn" id="btn-friends-tab">👥 Friends Standings</button>
         </div>
         <div id="leaderboard-view">Loading standings...</div>
       </div>
+        </div>
+
+        <!-- Desktop Right Side Ad Rail (Requirement 6 & Image 4) -->
+        <aside class="desktop-side-ad-rail" aria-label="Advertisement">
+          <span class="ad-banner-label">Advertisement</span>
+          <div class="desktop-side-ad-box">Responsive Vertical Banner</div>
+        </aside>
+      </div>
     </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 3: PRIVACY POLICY PAGE (DEDICATED ROUTE /privacy)            -->
+    <!-- ================================================================= -->
+    <section id="privacy-page-view" class="static-content-page hidden">
+      <div class="breadcrumb-nav">
+        <a href="/" class="breadcrumb-link btn-route-home">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">Privacy Policy</span>
+      </div>
+      <h1>Privacy Policy</h1>
+      <div class="static-page-meta">Last Updated: October 31, 2026 · Google Publisher Policy Compliant</div>
+
+      <p>Welcome to <strong>Gamify</strong>. We are dedicated to delivering free, high-quality daily puzzle games while rigorously respecting the privacy and data rights of our players worldwide.</p>
+
+      <h2>1. Information We Collect</h2>
+      <p>Gamify operates with a privacy-first, minimal-data philosophy. Players can solve puzzles as a guest without creating an account. If you register, we store a username, display name, and securely salted SHA-256 PIN hash. Gameplay stats and streaks are stored to maintain leaderboard fairness.</p>
+
+      <div class="static-policy-alert">
+        <h3 style="margin-bottom:0.4rem; font-size:1.05rem;">2. Google AdSense & Advertising Disclosures</h3>
+        <p style="margin:0;">Third-party vendors, including <strong>Google</strong>, use cookies to serve ads based on prior visits to this website. Google's use of advertising cookies enables it and its partners to serve ads based on your visit to Gamify and other sites. You may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" style="color:#15803d; font-weight:700;">Google Ads Settings</a> or <a href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer" style="color:#15803d; font-weight:700;">www.aboutads.info</a>.</p>
+      </div>
+
+      <h2>3. Local Storage and IndexedDB</h2>
+      <p>Gamify uses local storage and IndexedDB on your device to cache unlocked puzzles and streak progress locally for fast 0ms offline startup.</p>
+
+      <h2>4. User Rights and Contact</h2>
+      <p>Players may request data deletion or review their account details at any time by contacting us at <a href="mailto:privacy@gamify.tech">privacy@gamify.tech</a>.</p>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 4: ABOUT US PAGE (DEDICATED ROUTE /about)                    -->
+    <!-- ================================================================= -->
+    <section id="about-page-view" class="static-content-page hidden">
+      <div class="breadcrumb-nav">
+        <a href="/" class="breadcrumb-link btn-route-home">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">About Us</span>
+      </div>
+      <h1>About Gamify</h1>
+      <div class="static-page-meta">Cerebral Brain Games & Daily Cognitive Fitness</div>
+
+      <p><strong>Gamify</strong> is a daily logic puzzle and brain-training platform. We engineer daily challenges across vocabulary, arithmetic deduction, spatial reasoning, and memory to stimulate mental fitness in 10 to 15 focused minutes a day.</p>
+
+      <h2>Our Original Games Suite</h2>
+      <ul>
+        <li><strong>Word Guess:</strong> 5-letter daily vocabulary deduction challenge.</li>
+        <li><strong>Classic Sudoku:</strong> Pure deductive 9×9 number placement.</li>
+        <li><strong>Number Grid:</strong> Mathematical cross-arithmetic target sum balancing.</li>
+        <li><strong>Number Trail:</strong> Continuous sequential pathfinding visiting every cell.</li>
+        <li><strong>Memory Match:</strong> Fast-paced visual memory pair matching.</li>
+        <li><strong>Daily Crossword:</strong> Concise 5×5 mini crossword puzzle.</li>
+      </ul>
+
+      <h2>Procedural Generation & Fairness</h2>
+      <p>Every daily challenge is procedurally generated using deterministic seeds at 00:00 UTC, ensuring that all players worldwide face the identical fair puzzle every day.</p>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 5: CONTACT US PAGE (DEDICATED ROUTE /contact)                -->
+    <!-- ================================================================= -->
+    <section id="contact-page-view" class="static-content-page hidden">
+      <div class="breadcrumb-nav">
+        <a href="/" class="breadcrumb-link btn-route-home">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">Contact Us</span>
+      </div>
+      <h1>Contact Us</h1>
+      <div class="static-page-meta">We are here to help · Player support within 24–48 hours</div>
+
+      <p>Have a question, feedback, or found a bug? Get in touch with the Gamify editorial and technical team:</p>
+      <ul>
+        <li><strong>General Support & Bugs:</strong> <a href="mailto:support@gamify.tech">support@gamify.tech</a></li>
+        <li><strong>Game Suggestions & Feedback:</strong> <a href="mailto:feedback@gamify.tech">feedback@gamify.tech</a></li>
+        <li><strong>Privacy Inquiries:</strong> <a href="mailto:privacy@gamify.tech">privacy@gamify.tech</a></li>
+      </ul>
+
+      <h2>Frequently Asked Questions</h2>
+      <p><strong>When do puzzles reset?</strong> Daily puzzles reset at 00:00 UTC every day.</p>
+      <p><strong>How do streaks work?</strong> Streaks increment on consecutive UTC days. If a day is missed, the active streak resets to 0 while your best streak is saved permanently.</p>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 6: TERMS OF SERVICE PAGE (DEDICATED ROUTE /terms)            -->
+    <!-- ================================================================= -->
+    <section id="terms-page-view" class="static-content-page hidden">
+      <div class="breadcrumb-nav">
+        <a href="/" class="breadcrumb-link btn-route-home">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">Terms of Service</span>
+      </div>
+      <h1>Terms of Service</h1>
+      <div class="static-page-meta">Platform Terms & Fair Play Rules</div>
+
+      <p>By accessing or using Gamify, you agree to these Terms. Gamify provides logic puzzle games for personal, non-commercial entertainment. Players must adhere to fair play: no bots, automated solvers, or score manipulation.</p>
+      <p>For legal inquiries, contact <a href="mailto:legal@gamify.tech">legal@gamify.tech</a>.</p>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 7: USER SELF PROFILE PAGE (DEDICATED ROUTE /profile)         -->
+    <!-- ================================================================= -->
+    <section id="profile-page-view" class="dedicated-page-view static-content-page hidden" style="max-width: 600px;">
+      <div class="breadcrumb-nav">
+        <a href="/" class="breadcrumb-link btn-route-home">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">My Profile</span>
+      </div>
+
+      <div class="ad-banner-wrapper in-content-ad" style="margin: 0.5rem auto 1.25rem auto;">
+        <span class="ad-banner-label">Advertisement</span>
+        <div class="ad-banner-slot"></div>
+      </div>
+
+      <div class="profile-info-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 0.85rem; flex: 1; min-width: 0;">
+          <div class="profile-avatar-large" id="profile-page-avatar">🎮</div>
+          <div class="profile-header-details" style="flex: 1; min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <h1 id="profile-page-display-name" style="margin: 0; font-size: 1.6rem; font-weight: 900; line-height: 1.2; color: #0f172a;">Player</h1>
+              <span id="profile-page-custom-title" class="player-custom-title hidden">Title</span>
+            </div>
+            <p id="profile-page-username" style="margin: 3px 0 0 0; color: var(--text-muted); font-size: 0.92rem; font-weight: 600;">@player</p>
+          </div>
+        </div>
+        <button type="button" id="btn-profile-page-install-app" class="btn-profile-install-hero" style="height: 48px; padding: 0 1.35rem; font-size: 0.9rem; font-weight: 800; border-radius: 12px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(37,99,235,0.3); white-space: nowrap; flex-shrink: 0; transition: transform 0.15s;">
+          📲 Install App
+        </button>
+      </div>
+
+      <!-- XP Progress Box -->
+      <div class="xp-progress-box" style="margin: 1rem 0 1.25rem 0;">
+        <div class="xp-level-badge">
+          <span id="profile-page-user-level">Lvl 1</span>
+          <span id="profile-page-level-title" style="color:var(--text-muted); font-weight:600;">Novice</span>
+        </div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="profile-page-xp-fill" style="width: 0%;"></div></div>
+        <div class="xp-text" id="profile-page-xp-text">0 / 25 XP</div>
+      </div>
+
+      <!-- Profile Quick Actions & Stats: Streak, Challenges, Shop -->
+      <div style="display: flex; gap: 0.65rem; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap;">
+        <div class="badge" id="profile-page-streak-badge" style="font-weight:800; font-size:0.88rem; padding:0.5rem 0.85rem;">
+          🔥 Streak: <span id="profile-page-streak-count">0</span> Days
+        </div>
+        <a href="/challenges" class="btn-challenge btn-nav-challenges" style="flex: 1; justify-content: center; font-size: 0.88rem; padding: 0.5rem 0.85rem; text-decoration: none;">
+          🎯 Challenges
+        </a>
+        <a href="/shop" class="btn-shop btn-nav-shop" style="flex: 1; justify-content: center; font-size: 0.88rem; padding: 0.5rem 0.85rem; text-decoration: none;">
+          🛍️ Shop
+        </a>
+      </div>
+
+      <!-- Editable About Description -->
+      <div class="form-group">
+        <label for="profile-page-about-input">About Me</label>
+        <textarea id="profile-page-about-input" class="form-input" rows="2" placeholder="Tell other players about yourself..."></textarea>
+        <button type="button" id="btn-save-profile-page" class="btn-login" style="align-self: flex-end; margin-top: 0.5rem; padding: 0.45rem 1rem; font-size: 0.85rem;">Save About</button>
+      </div>
+
+      <!-- Best Streaks per Game -->
+      <div style="margin-top: 1.5rem;">
+        <div class="profile-section-title">🔥 Best Streaks Maintained</div>
+        <div class="streaks-grid" id="profile-page-streaks-grid"></div>
+      </div>
+
+      <!-- Followers & Following Section -->
+      <div style="margin-top: 1.5rem;">
+        <div class="tabs" id="profile-page-follow-tabs" style="margin-bottom: 0.75rem;">
+          <button type="button" class="tab-btn active" id="tab-page-btn-following" data-tab="following">Following (<span id="tab-page-following-count">0</span>)</button>
+          <button type="button" class="tab-btn" id="tab-page-btn-followers" data-tab="followers">Followers (<span id="tab-page-followers-count">0</span>)</button>
+        </div>
+
+        <div class="friends-box">
+          <div class="add-friend-row">
+            <input type="text" id="add-friend-page-input" placeholder="Follow player by username..." />
+            <button type="button" id="btn-add-friend-page">Follow</button>
+          </div>
+          <div id="profile-page-friends-feedback" style="font-size: 0.8rem; margin-bottom: 0.5rem; display: none;"></div>
+          <div class="friends-items-list" id="profile-page-following-list"></div>
+          <div class="friends-items-list hidden" id="profile-page-followers-list"></div>
+        </div>
+      </div>
+
+      <!-- Logout Option -->
+      <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+        <button type="button" id="btn-profile-page-logout" class="btn-lock" style="width: 100%; padding: 0.75rem; color: #e11d48; border: 1px solid #fecdd3; font-weight: 800; background: #fff1f2; display: flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 10px; cursor: pointer; font-size: 0.88rem;">
+          🚪 Logout
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 8: PUBLIC PLAYER PROFILE PAGE (DEDICATED /users/:username)   -->
+    <!-- ================================================================= -->
+    <section id="public-profile-page-view" class="dedicated-page-view static-content-page hidden">
+      <div class="breadcrumb-nav">
+        <a href="/" class="breadcrumb-link btn-route-home">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current" id="public-profile-page-breadcrumb">Player Profile</span>
+      </div>
+
+      <div class="ad-banner-wrapper in-content-ad" style="margin: 0.5rem auto 1.25rem auto;">
+        <span class="ad-banner-label">Advertisement</span>
+        <div class="ad-banner-slot"></div>
+      </div>
+
+      <div style="text-align: center; max-width: 520px; margin: 0 auto;">
+        <div class="profile-avatar-large" id="public-profile-page-avatar" style="margin: 0 auto 0.75rem auto;">👤</div>
+        <h1 id="public-profile-page-gamertag" style="font-size: 1.6rem; font-weight: 900; color: #0f172a; margin-bottom: 0.2rem;">Gamertag</h1>
+        <div style="margin-bottom: 0.35rem;"><span id="public-profile-page-custom-title" class="player-custom-title hidden">Title</span></div>
+        <p id="public-profile-page-handle" style="font-size: 0.9rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.5rem;">@username</p>
+        <div class="badge" id="public-profile-page-level-badge" style="background:#fef3c7; border-color:#fde68a; color:#92400e; margin: 0 auto 0.75rem auto; display: inline-flex;">
+          ⭐ <span id="public-profile-page-level">Lvl 1 · Novice</span>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 1.25rem; font-size: 0.9rem; font-weight: 700; margin-bottom: 1rem;">
+          <span style="color:var(--text-muted);">Followers: <strong id="public-profile-page-followers-count" style="color:var(--accent); font-weight: 800;">0</strong></span>
+          <span style="color:var(--text-muted);">Following: <strong id="public-profile-page-following-count" style="color:var(--accent); font-weight: 800;">0</strong></span>
+        </div>
+
+        <div class="public-profile-desc" id="public-profile-page-about" style="background:#f8fafc; border:1px solid var(--border-color); border-radius:12px; padding:0.85rem; font-size:0.9rem; color:#475569; margin-bottom:1.25rem; text-align:left;">
+          No description provided yet.
+        </div>
+
+        <div style="text-align: left; margin-bottom: 0.5rem;">
+          <div class="profile-section-title">🔥 Best Streaks Maintained</div>
+          <div class="streaks-grid" id="public-profile-page-streaks-grid"></div>
+        </div>
+
+        <div id="public-profile-page-actions" style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+          <button type="button" class="btn-login" id="btn-toggle-friend-public-page" style="width: 100%; padding: 0.75rem; font-weight: 800;">Follow Player</button>
+          <button type="button" class="btn-challenge" id="btn-challenge-public-page" style="width: 100%; padding: 0.75rem; justify-content: center; font-weight: 800;">🎯 Challenge This Player</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 9: WORLD WARS ARENA PAGE (DEDICATED ROUTE /world-wars)       -->
+    <!-- ================================================================= -->
+    <section id="world-wars-page-view" class="dedicated-page-view static-content-page hidden" style="max-width: 900px;">
+      <div class="breadcrumb-nav">
+        <a href="/" class="breadcrumb-link btn-route-home">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">World Wars Arena</span>
+      </div>
+
+      <div class="ad-banner-wrapper in-content-ad" style="margin: 0.5rem auto 1.25rem auto;">
+        <span class="ad-banner-label">Advertisement</span>
+        <div class="ad-banner-slot"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <h1 style="font-size: 1.8rem; font-weight: 900; margin: 0; color: #0f172a;">⚔️ World Wars Arena</h1>
+          <p style="margin: 3px 0 0 0; color: var(--text-muted); font-size: 0.9rem;">Climb the world podium and conquer weekly tournaments</p>
+        </div>
+        <span class="badge" style="background:#fee2e2; color:#b91c1c; border-color:#fca5a5; font-weight:800; font-size:0.82rem; padding: 5px 12px;">Season Active 🔥</span>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="tabs" style="margin-bottom: 1.25rem;">
+        <button type="button" class="tab-btn active" id="tab-ww-page-global" style="font-weight: 800; padding: 8px 16px;">🏆 Global Leaderboard</button>
+        <button type="button" class="tab-btn" id="tab-ww-page-weekly" style="font-weight: 800; padding: 8px 16px;">⚔️ Weekly Championships</button>
+      </div>
+
+      <!-- Tab Content 1: Global Standings -->
+      <div id="ww-page-global-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+          <strong style="color: var(--text-color); font-size: 0.95rem;">Podium & Standings:</strong>
+          <select id="ww-page-game-filter" style="padding: 0.45rem 0.85rem; border-radius: 10px; border: 1px solid var(--border-color); background: #ffffff; color: var(--text-color); font-weight: 700; font-size: 0.85rem;">
+            <option value="all">🌐 Total Score (All Games)</option>
+            <option value="wordle">Word Guess</option>
+            <option value="sudoku">Classic Sudoku</option>
+            <option value="number-grid">Number Grid</option>
+            <option value="number-trail">Number Trail</option>
+            <option value="memory-match">Memory Match</option>
+            <option value="crossword">Daily Crossword</option>
+          </select>
+        </div>
+
+        <div class="ww-podium-wrapper" id="ww-page-podium-container" style="margin-bottom: 1.5rem;"></div>
+        <div class="ww-list-container" id="ww-page-ranked-list"></div>
+      </div>
+
+      <!-- Tab Content 2: Weekly Championships -->
+      <div id="ww-page-weekly-content" class="hidden">
+        <div id="ww-page-current-tournament-banner" style="background: linear-gradient(135deg, #1e1b4b, #312e81); border: 1.5px solid #818cf8; border-radius: 16px; padding: 1.25rem; margin-bottom: 1.5rem; color: #ffffff; cursor: pointer; transition: transform 0.15s;" title="Click to view full championship details"></div>
+
+        <div style="font-size: 1rem; font-weight: 900; color: #0f172a; margin-bottom: 0.85rem;">
+          📜 Championship Archive (Click to inspect top 10 & your rank)
+        </div>
+        <div id="ww-page-contests-list" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 10: TOURNAMENT CHAMPIONSHIP PAGE (ROUTE /tournaments/:weekId) -->
+    <!-- ================================================================= -->
+    <section id="tournament-page-view" class="dedicated-page-view static-content-page hidden" style="max-width: 860px;">
+      <div class="breadcrumb-nav">
+        <a href="/" class="breadcrumb-link btn-route-home">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <a href="/world-wars" class="breadcrumb-link btn-route-world-wars">World Wars</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current" id="tournament-breadcrumb-label">Season Championship</span>
+      </div>
+
+      <div class="ad-banner-wrapper in-content-ad" style="margin: 0.5rem auto 1.25rem auto;">
+        <span class="ad-banner-label">Advertisement</span>
+        <div class="ad-banner-slot"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <h1 id="tournament-detail-title" style="font-size: 1.8rem; font-weight: 900; margin: 0; color: #0f172a;">⚔️ Season 2026-W44</h1>
+          <p id="tournament-detail-subtitle" style="margin: 3px 0 0 0; color: var(--text-muted); font-size: 0.9rem;">Weekly Tournament Championship</p>
+        </div>
+        <span id="tournament-detail-badge" class="badge" style="background:#064e3b; color:#34d399; border-color:#059669; font-weight:800; font-size:0.82rem; padding: 5px 12px;">Active Championship 🔥</span>
+      </div>
+
+      <!-- User Standing Card -->
+      <div id="tournament-user-card" style="background: linear-gradient(135deg, #fefce8, #fef08a); border: 1.5px solid #facc15; border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <div style="font-size: 0.78rem; text-transform: uppercase; font-weight: 800; color: #854d0e; letter-spacing: 0.5px;">Your Standing</div>
+          <div id="tournament-user-rank-text" style="font-size: 1.2rem; font-weight: 900; color: #713f12; margin-top: 2px;">#-- · 0 Points (0 Games Played)</div>
+        </div>
+        <a href="/world-wars" class="btn-route-world-wars" style="background:#854d0e; color:#ffffff; padding: 6px 14px; border-radius: 8px; font-weight: 800; font-size: 0.82rem; text-decoration: none;">← Arena</a>
+      </div>
+
+      <div style="font-size: 1.1rem; font-weight: 900; color: #0f172a; margin-bottom: 1rem;">
+        🏆 Top 10 Contenders
+      </div>
+      <div class="ww-podium-wrapper" id="tournament-podium-container" style="margin-bottom: 1.5rem;"></div>
+      <div class="ww-list-container" id="tournament-top10-list"></div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 11: COSMETIC & ITEM SHOP PAGE (DEDICATED ROUTE /shop)        -->
+    <!-- ================================================================= -->
+    <section id="shop-page-view" class="dedicated-page-view static-content-page hidden" style="max-width: 860px;">
+      <div class="breadcrumb-nav">
+        <a href="/" class="breadcrumb-link btn-route-home">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">Cosmetics Shop</span>
+      </div>
+
+      <div class="ad-banner-wrapper in-content-ad" style="margin: 0.5rem auto 1.25rem auto;">
+        <span class="ad-banner-label">Advertisement</span>
+        <div class="ad-banner-slot"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <h1 style="font-size: 1.8rem; font-weight: 900; margin: 0; color: #0f172a;">🛍️ Cosmetic Shop</h1>
+          <p style="margin: 3px 0 0 0; color: var(--text-muted); font-size: 0.9rem;">Customize your profile with exclusive frames and titles</p>
+        </div>
+        <div class="badge" style="background:#fef3c7; border-color:#fde68a; color:#92400e; font-weight:800; font-size:0.95rem; padding: 6px 14px;">
+          🪙 Balance: <strong id="shop-page-coins" style="margin-left: 4px;">100</strong>
+        </div>
+      </div>
+
+      <div id="shop-page-feedback" class="feedback-banner" style="display:none; margin-bottom: 1rem;"></div>
+
+      <div class="shop-section">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-bottom: 0.85rem;">Avatar Frames</h3>
+        <div class="shop-grid" id="shop-page-frames-grid"></div>
+      </div>
+
+      <div class="shop-section" style="margin-top: 1.75rem;">
+        <h3 style="font-size: 1.15rem; font-weight: 800; color: #0f172a; margin-bottom: 0.85rem;">Custom Player Titles</h3>
+        <div class="shop-grid" id="shop-page-titles-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 12: PVP CHALLENGES PAGE (DEDICATED ROUTE /challenges)        -->
+    <!-- ================================================================= -->
+    <section id="challenges-page-view" class="dedicated-page-view static-content-page hidden" style="max-width: 860px;">
+      <div class="breadcrumb-nav">
+        <a href="/" class="breadcrumb-link btn-route-home">Home</a>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-current">PvP Challenges</span>
+      </div>
+
+      <div class="ad-banner-wrapper in-content-ad" style="margin: 0.5rem auto 1.25rem auto;">
+        <span class="ad-banner-label">Advertisement</span>
+        <div class="ad-banner-slot"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <h1 style="font-size: 1.8rem; font-weight: 900; margin: 0; color: #0f172a;">🎯 PvP Challenges</h1>
+          <p style="margin: 3px 0 0 0; color: var(--text-muted); font-size: 0.9rem;">Challenge friends to beat your daily puzzle times & scores</p>
+        </div>
+        <button type="button" class="btn-login" id="btn-create-challenge-open-page" style="padding: 0.5rem 1rem; font-weight: 800; font-size: 0.85rem;">+ Create Challenge</button>
+      </div>
+
+      <div class="challenges-section">
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #0f172a; margin-bottom: 0.75rem;">Pending Challenges For You</h3>
+        <div id="challenges-page-pending-list" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+      </div>
+
+      <div class="challenges-section" style="margin-top: 1.75rem;">
+        <h3 style="font-size: 1.1rem; font-weight: 800; color: #0f172a; margin-bottom: 0.75rem;">Completed Challenges History</h3>
+        <div id="challenges-page-history-list" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+      </div>
+    </section>
+
+    <!-- Google AdSense Bottom Banner Placement (Responsive Above Footer) -->
+    <div class="ad-banner-wrapper bottom-footer-ad" id="ad-slot-bottom">
+      <span class="ad-banner-label">Advertisement</span>
+      <div class="ad-banner-slot" id="adsense-bottom-banner"></div>
+    </div>
   </main>
+
+  <!-- Google AdSense Compliant Site Footer -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-col">
+        <h4>About Gamify</h4>
+        <p>Gamify is a modern daily puzzle platform engineered for brain fitness, logic deduction, and vocabulary mastery. Featuring original daily challenges generated deterministically every UTC midnight.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Daily Logic Games</h4>
+        <ul>
+          <li><a href="/games/word-guess" class="footer-nav-link" data-game="wordle">Word Guess</a></li>
+          <li><a href="/games/sudoku" class="footer-nav-link" data-game="sudoku">Classic Sudoku</a></li>
+          <li><a href="/games/number-grid" class="footer-nav-link" data-game="number-grid">Number Grid</a></li>
+          <li><a href="/games/number-trail" class="footer-nav-link" data-game="number-trail">Number Trail</a></li>
+          <li><a href="/games/memory-match" class="footer-nav-link" data-game="memory-match">Memory Match</a></li>
+          <li><a href="/games/crossword" class="footer-nav-link" data-game="crossword">Daily Crossword</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company & Legal</h4>
+        <ul>
+          <li><a href="/about" class="footer-page-link" data-page="about">About Us</a></li>
+          <li><a href="/contact" class="footer-page-link" data-page="contact">Contact Support</a></li>
+          <li><a href="/privacy" class="footer-page-link" data-page="privacy">Privacy Policy</a></li>
+          <li><a href="/terms" class="footer-page-link" data-page="terms">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 Gamify. All rights reserved. Complies with Google Publisher Policies.</div>
+      <div><a href="/privacy" class="footer-page-link" data-page="privacy" style="color:#94a3b8;">Cookie & Ad Choices</a></div>
+    </div>
+  </footer>
 
   <!-- =================================================================== -->
   <!-- 4-DIGIT PIN AUTHENTICATION MODAL                                    -->
@@ -1206,8 +3793,365 @@
       </form>
 
       <p class="modal-notice">
-        🔒 Your session stays unlocked for 7 days. Every week, simply re-enter your 4-digit PIN to continue your streaks and coin progress.
+        🔒 Your session remains permanently unlocked on this device. Enter your 4-digit PIN whenever you lock your profile.
       </p>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- USER PROFILE & FRIENDS MODAL                                        -->
+  <!-- =================================================================== -->
+  <div id="profile-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 500px;">
+      <button class="modal-close" id="profile-modal-close" title="Close Modal">&times;</button>
+      
+      <div class="profile-info-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
+        <div style="display: flex; align-items: center; gap: 0.85rem; flex: 1; min-width: 0;">
+          <div class="profile-avatar-large" id="profile-avatar">🎮</div>
+          <div class="profile-header-details" style="flex: 1; min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+              <h3 id="profile-display-name" style="margin: 0; font-size: 1.35rem; font-weight: 900; line-height: 1.2;">Player</h3>
+              <span id="profile-custom-title" class="player-custom-title hidden">Title</span>
+            </div>
+            <p id="profile-username" style="margin: 3px 0 0 0; color: var(--text-muted); font-size: 0.88rem; font-weight: 600;">@player</p>
+          </div>
+        </div>
+        <!-- Install App Button moved to the far right with height of username + displayname -->
+        <button type="button" id="btn-profile-install-app" class="btn-profile-install-hero" style="height: 46px; padding: 0 1.25rem; font-size: 0.88rem; font-weight: 800; border-radius: 12px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(37,99,235,0.3); white-space: nowrap; flex-shrink: 0; transition: transform 0.15s;">
+          📲 Install App
+        </button>
+      </div>
+
+      <!-- XP Progress Box -->
+      <div class="xp-progress-box" style="margin: 0.85rem 0 1.15rem 0;">
+        <div class="xp-level-badge">
+          <span id="profile-user-level">Lvl 1</span>
+          <span id="profile-level-title" style="color:var(--text-muted); font-weight:600;">Novice</span>
+        </div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="profile-xp-fill" style="width: 0%;"></div></div>
+        <div class="xp-text" id="profile-xp-text">0 / 25 XP</div>
+      </div>
+
+      <!-- Profile Quick Actions & Stats: Streak, Challenges, Shop -->
+      <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap;">
+        <div class="badge" id="profile-streak-badge" style="font-weight:800; font-size:0.82rem; padding:0.45rem 0.75rem;">
+          🔥 Streak: <span id="profile-streak-count">0</span> Days
+        </div>
+        <button type="button" class="btn-challenge" id="btn-profile-challenges" style="flex: 1; justify-content: center; font-size: 0.82rem; padding: 0.45rem 0.75rem;">
+          🎯 Challenges
+        </button>
+        <button type="button" class="btn-shop" id="btn-profile-shop" style="flex: 1; justify-content: center; font-size: 0.82rem; padding: 0.45rem 0.75rem;">
+          🛍️ Shop
+        </button>
+      </div>
+
+      <!-- Editable About Description -->
+      <div class="form-group">
+        <label for="profile-about-input">About Me</label>
+        <textarea id="profile-about-input" class="form-input" rows="2" placeholder="Tell other players about yourself..."></textarea>
+        <button type="button" id="btn-save-profile" class="btn-login" style="align-self: flex-end; margin-top: 0.4rem; padding: 0.4rem 0.9rem; font-size: 0.82rem;">Save About</button>
+      </div>
+
+      <!-- Account Privacy Setting (Requirement 4) -->
+      <div class="form-group" style="margin-top: 0.85rem;">
+        <label for="profile-privacy-select" style="font-weight: 700; font-size: 0.82rem; color: var(--text-muted);">Account Privacy</label>
+        <select id="profile-privacy-select" class="form-input" style="padding: 0.45rem 0.75rem; font-weight: 700; border-radius: 8px;">
+          <option value="0">🌐 Public (Followers & following visible to everyone)</option>
+          <option value="1">🔒 Private (Followers & following visible to approved followers only)</option>
+        </select>
+      </div>
+
+      <div style="margin-top: 0.65rem; text-align: center;">
+        <a id="btn-view-own-dynamic-page" href="/profiles" style="font-size: 0.82rem; font-weight: 800; color: var(--accent); text-decoration: none;">View Dedicated Dynamic Profile Page ↗</a>
+      </div>
+
+      <!-- Best Streaks per Game -->
+      <div style="margin-top: 1.25rem;">
+        <div class="profile-section-title">🔥 Best Streaks Maintained</div>
+        <div class="streaks-grid" id="profile-streaks-grid">
+          <!-- Populated dynamically: Wordle, Number Grid, Number Trail, Sudoku, Memory Match, Crossword -->
+        </div>
+      </div>
+
+      <!-- Followers & Following Section (Clean tabs without redundant text) -->
+      <div style="margin-top: 1.25rem;">
+        <div class="tabs" id="follow-tabs" style="margin-bottom: 0.75rem;">
+          <button type="button" class="tab-btn active" id="tab-btn-following" data-tab="following">Following (<span id="tab-following-count">0</span>)</button>
+          <button type="button" class="tab-btn" id="tab-btn-followers" data-tab="followers">Followers (<span id="tab-followers-count">0</span>)</button>
+        </div>
+
+        <div class="friends-box">
+          <div class="add-friend-row">
+            <input type="text" id="add-friend-input" placeholder="Follow player by username..." />
+            <button type="button" id="btn-add-friend">Follow</button>
+          </div>
+          <div id="profile-friends-feedback" style="font-size: 0.8rem; margin-bottom: 0.5rem; display: none;"></div>
+          <div class="friends-items-list" id="profile-following-list">
+            <!-- Populated dynamically with following -->
+          </div>
+          <div class="friends-items-list hidden" id="profile-followers-list">
+            <!-- Populated dynamically with followers -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Logout Option -->
+      <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+        <button type="button" id="btn-profile-logout" class="btn-lock" style="width: 100%; padding: 0.75rem; color: #e11d48; border: 1px solid #fecdd3; font-weight: 800; background: #fff1f2; display: flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 10px; cursor: pointer; font-size: 0.88rem;">
+          🚪 Logout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- PUBLIC PLAYER PROFILE MODAL                                         -->
+  <!-- =================================================================== -->
+  <div id="public-profile-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 460px; text-align: center;">
+      <button class="modal-close" id="public-profile-close" title="Close Modal">&times;</button>
+      
+      <div class="profile-avatar-large" id="public-profile-avatar" style="margin: 0 auto 0.6rem auto;">👤</div>
+      <h3 id="public-profile-gamertag" style="font-size: 1.4rem; font-weight: 800; color: var(--text-color); margin-bottom: 0.2rem;">Gamertag</h3>
+      <div style="margin-bottom: 0.35rem;"><span id="public-profile-custom-title" class="player-custom-title hidden">Title</span></div>
+      <p id="public-profile-handle" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.4rem;">@username</p>
+      <div class="badge" id="public-profile-level-badge" style="background:#fef3c7; border-color:#fde68a; color:#92400e; margin: 0 auto 0.75rem auto; display: inline-flex;">⭐ <span id="public-profile-level">Lvl 1 · Novice</span></div>
+      
+      <!-- Followers & Following count (Clickable tabs - Image 2) -->
+      <div class="tabs" style="display: flex; justify-content: center; gap: 0.5rem; margin: 0.5rem 0 0.85rem 0;">
+        <button type="button" class="tab-btn active" id="btn-view-public-following">Following (<span id="public-profile-following-count">0</span>)</button>
+        <button type="button" class="tab-btn" id="btn-view-public-followers">Followers (<span id="public-profile-followers-count">0</span>)</button>
+      </div>
+      <div id="public-profile-private-msg" class="hidden" style="padding: 0.65rem; background: #f1f5f9; border-radius: 10px; font-size: 0.82rem; color: #64748b; font-weight: 700; margin-bottom: 0.75rem;">
+        🔒 This account is private. Follow this player to view their network.
+      </div>
+      <!-- Social List Drawer / Modal for Followers & Following (Image 2 style) -->
+      <div id="public-profile-social-drawer" class="hidden" style="margin-top: 0.75rem; margin-bottom: 0.75rem; padding: 0.75rem; background: #f8fafc; border: 1px solid var(--border-color); border-radius: 12px; text-align: left; max-height: 220px; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-weight: 800; font-size: 0.85rem; color: var(--text-color);">
+          <span id="public-profile-social-title">Followers</span>
+          <button type="button" id="btn-close-social-drawer" style="background:none; border:none; cursor:pointer; font-size:1.1rem; color:#64748b; line-height: 1;">&times;</button>
+        </div>
+        <div id="public-profile-social-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
+          <!-- Dynamically populated list with avatars, names, follow buttons -->
+        </div>
+      </div>
+
+      <div style="text-align: left; margin-bottom: 0.4rem; font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">About:</div>
+      <div class="public-profile-desc" id="public-profile-about">No description provided yet.</div>
+
+      <!-- Best Streaks Maintained -->
+      <div style="text-align: left; margin-top: 1rem; margin-bottom: 0.5rem; font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">
+        🔥 Best Streaks Maintained:
+      </div>
+      <div class="streaks-grid" id="public-profile-streaks-grid">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div id="public-profile-actions" style="margin-top: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
+        <button id="btn-challenge-public" class="btn-challenge" style="width: 100%; justify-content: center;">🎯 Challenge Player</button>
+        <button id="btn-toggle-friend-public" class="btn-login" style="width: 100%;">Follow Player</button>
+        <button type="button" id="btn-public-profile-shop" class="btn-shop" style="width: 100%; justify-content: center;">🛍️ Shop</button>
+        <a id="btn-open-public-dynamic-page" href="#" style="margin-top: 0.4rem; font-size: 0.82rem; font-weight: 800; color: var(--accent); text-decoration: none;">View Dedicated Dynamic Profile Page ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- COSMETIC SHOP MODAL                                                 -->
+  <!-- =================================================================== -->
+  <div id="shop-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 580px;">
+      <button class="modal-close" id="shop-modal-close" title="Close Modal">&times;</button>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <div class="profile-section-title" style="margin: 0; font-size: 1.25rem;">🛍️ Cosmetic Shop</div>
+        <div class="badge" style="background:#fef3c7; border-color:#fde68a; color:#92400e; font-size: 0.88rem;">🪙 Coins: <span id="shop-coin-balance">0</span></div>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">
+        Spend earned coins on stylish avatar frames and prestigious gamertag titles!
+      </p>
+
+      <div class="tabs" id="shop-tabs" style="margin-bottom: 0.75rem;">
+        <button class="tab-btn active" data-tab="frame">Avatar Frames</button>
+        <button class="tab-btn" data-tab="title">Player Titles</button>
+      </div>
+
+      <div id="shop-items-container" class="shop-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- CHALLENGES MODAL (Focus on PvP Head-to-Head Challenges)              -->
+  <!-- =================================================================== -->
+  <div id="updates-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 540px;">
+      <button class="modal-close" id="updates-modal-close" title="Close Modal">&times;</button>
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+        <span style="font-size: 1.35rem;">🎯</span>
+        <div class="profile-section-title" style="margin: 0; font-size: 1.25rem;">Head-to-Head Challenges</div>
+      </div>
+
+      <div id="updates-pane-challenges">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0; margin-bottom: 0.85rem;">
+          Challenge friends to beat your high scores! Winners earn <strong>+35 Coins</strong> & <strong>+50 XP</strong>!
+        </p>
+        <div class="tabs" id="challenges-tabs" style="margin-bottom: 0.75rem;">
+          <button class="tab-btn active" data-tab="incoming">Received (<span id="challenges-incoming-subcount">0</span>)</button>
+          <button class="tab-btn" data-tab="sent">Sent Challenges</button>
+        </div>
+        <div id="challenges-items-container" style="max-height: 380px; overflow-y: auto;">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- IMAGE 3 STYLE CLEAN GAME HELP MODAL                                 -->
+  <!-- =================================================================== -->
+  <div id="help-dialog-modal" class="modal-overlay hidden">
+    <div class="modal-card help-dialog-card">
+      <div style="font-size: 3rem; margin-bottom: 0.4rem;" id="help-dialog-icon">📖</div>
+      <h3 id="help-dialog-title" style="font-size: 1.45rem; font-weight: 900; color: var(--text-color); margin-bottom: 0.75rem;">How to Play</h3>
+      <div id="help-dialog-body" style="font-size: 0.92rem; color: var(--text-color); line-height: 1.6; text-align: left; padding: 0.85rem 1rem; background: #f8fafc; border-radius: 16px; border: 1px solid var(--border-color); max-height: 280px; overflow-y: auto;">
+        <!-- Rules injected dynamically -->
+      </div>
+      <button type="button" class="help-dialog-btn-ok" id="btn-help-dialog-ok">OK</button>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- SOLVED VICTORY MODAL (Clean Score + Coins + Confetti Shower)        -->
+  <!-- =================================================================== -->
+  <div id="solve-victory-modal" class="solve-victory-overlay hidden">
+    <div class="solve-victory-card">
+      <div style="font-size: 3.5rem; margin-bottom: 0.25rem;">🏆</div>
+      <h2 style="font-size: 1.55rem; font-weight: 900; color: #166534; margin-bottom: 0.25rem;">Puzzle Solved!</h2>
+      <div class="solve-victory-score" id="solve-victory-score">+120</div>
+      <div class="solve-victory-coins" id="solve-victory-coins">+15 🪙 Coins Earned</div>
+      <button type="button" class="launcher-btn-play" id="btn-solve-victory-ok" style="margin-top: 1.25rem; width: 100%; font-size: 1.1rem; padding: 0.75rem;">CONTINUE</button>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- CREATE CHALLENGE MODAL                                              -->
+  <!-- =================================================================== -->
+  <div id="create-challenge-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 440px;">
+      <button class="modal-close" id="create-challenge-modal-close" title="Close Modal">&times;</button>
+      <div class="profile-section-title" style="margin: 0; font-size: 1.25rem; margin-bottom: 0.75rem;">🎯 Send a Challenge</div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0; margin-bottom: 1rem;">
+        Pick a game and set a target score for your opponent to beat.
+      </p>
+      <form id="create-challenge-form">
+        <div class="form-group">
+          <label for="challenge-opponent-input">Opponent Username</label>
+          <input type="text" id="challenge-opponent-input" class="form-input" required readonly />
+        </div>
+        <div class="form-group">
+          <label for="challenge-game-select">Select Game</label>
+          <select id="challenge-game-select" class="form-input"></select>
+        </div>
+        <div class="form-group">
+          <label for="challenge-tier-select">Select Difficulty</label>
+          <select id="challenge-tier-select" class="form-input">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="challenge-target-score">Target Score to Beat</label>
+          <input type="number" id="challenge-target-score" class="form-input" min="100" max="5000" value="650" required />
+        </div>
+        <button type="submit" class="auth-submit-btn" id="btn-submit-challenge">
+          Send Challenge 🎯
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- WORLD WARS MODAL (PODIUM GLOBAL LEADERBOARD & WEEKLY CONTESTS)       -->
+  <!-- =================================================================== -->
+  <div id="world-wars-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 620px; width: 95%;">
+      <button class="modal-close" id="world-wars-modal-close" title="Close Modal">&times;</button>
+      
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.85rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--border-color);">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="font-size: 1.6rem;">⚔️</span>
+          <div>
+            <h3 style="margin: 0; font-size: 1.3rem; font-weight: 900; color: var(--text-color);">World Wars Arena</h3>
+            <p style="margin: 0; font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Climb the world podium & conquer weekly tournaments</p>
+          </div>
+        </div>
+        <div class="badge" id="ww-active-season-badge" style="background:#fee2e2; border-color:#fca5a5; color:#991b1b; font-weight:800; font-size:0.75rem;">
+          Season Active 🔥
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <div class="tabs" id="world-wars-tabs" style="margin-bottom: 1rem;">
+        <button type="button" class="tab-btn active" id="btn-ww-tab-global" data-tab="global">🏆 Global Leaderboard</button>
+        <button type="button" class="tab-btn" id="btn-ww-tab-tournaments" data-tab="tournaments">⚔️ Weekly Tournaments</button>
+      </div>
+
+      <!-- PANE 1: GLOBAL LEADERBOARD (Image 3 Style: Top 3 Podium + Rank Cards) -->
+      <div id="world-wars-pane-global">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+          <span style="font-size: 0.82rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Podium & Standings:</span>
+          <select id="world-wars-game-filter" class="form-input" style="width: auto; min-width: 210px; padding: 0.4rem 0.8rem; font-weight: 700; border-radius: 8px;">
+            <option value="all" selected>🌐 Total Score (All Games)</option>
+            <option value="wordle">🔤 Word Guess</option>
+            <option value="number-grid">🔢 Number Grid</option>
+            <option value="number-trail">〰️ Number Trail</option>
+            <option value="sudoku">🧩 Classic Sudoku</option>
+            <option value="memory-match">🃏 Memory Match</option>
+            <option value="crossword">📝 Daily Crossword</option>
+          </select>
+        </div>
+
+        <!-- Top 3 Podium (Image 3 layout) -->
+        <div id="ww-podium-container" class="ww-podium-wrapper">
+          <!-- Dynamically populated: Rank 2, Rank 1, Rank 3 -->
+        </div>
+
+        <!-- Ranks 4+ List -->
+        <div id="ww-ranked-list" class="ww-ranked-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- PANE 2: WEEKLY TOURNAMENTS (Image 4 Style: Active Pinned + Contest Cards) -->
+      <div id="world-wars-pane-tournaments" class="hidden">
+        <!-- Pinned Active Tournament Header -->
+        <div id="ww-current-tournament-banner" class="ww-tournament-current-banner">
+          <!-- Dynamically populated with active tournament details -->
+        </div>
+
+        <div style="font-size: 0.85rem; font-weight: 800; color: var(--text-color); margin: 1.15rem 0 0.5rem 0; display: flex; align-items: center; justify-content: space-between;">
+          <span>Past Seasons Archive</span>
+          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Weekly Reset · Sun 23:59 UTC</span>
+        </div>
+
+        <!-- Contest Cards List -->
+        <div id="ww-contests-list" class="ww-contests-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Rules Modal -->
+  <div id="rules-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="max-width: 500px;">
+      <button class="modal-close" id="rules-modal-close" title="Close Modal">&times;</button>
+      <h3 style="margin-bottom: 1rem; font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">📖 Game Rules</h3>
+      <div id="rules-modal-content" style="font-size: 0.95rem; line-height: 1.6; color: var(--text-color);">
+        <!-- Rules content injected dynamically -->
+      </div>
     </div>
   </div>
 

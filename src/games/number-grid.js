@@ -59,6 +59,7 @@ function createMatrixPuzzle(rng, size, revealRatio) {
     rowTargets,
     colTargets,
     initialGrid,
+    solution: solution.map(row => [...row]),
     // Solution verification checksum (SHA-256 or FNV hash of stringified solution)
     solutionHash: rng.random().toString(36).substring(2, 10),
     validate: (userGrid) => {
@@ -91,6 +92,7 @@ export const gameConfig = {
   description: "Deduce missing numbers to balance row & column target sums.",
   badge: "100 Coins to Unlock",
   icon: "🔢",
+  thumbnail: "/images/number-grid.png",
   isFree: false,
   gameUnlockCost: 100,
   difficulties: {
@@ -154,7 +156,7 @@ export const gameConfig = {
       };
     }
   },
-  mount: (container, puzzle, { onWin, showStatus, setRules }) => {
+  mount: (container, puzzle, { onWin, showStatus, setRules, onHint }) => {
     const { size, initialGrid, rowTargets, colTargets, maxVal } = puzzle;
     const startTime = Date.now();
     let isSolved = false;
@@ -167,6 +169,7 @@ export const gameConfig = {
         <li>Fill empty cells with numbers from <strong>1 to ${maxVal}</strong>.</li>
         <li>Each row must sum to its target number on the right (→).</li>
         <li>Each column must sum to its target number at the bottom (↓).</li>
+        <li><strong>💡 Hint:</strong> Spend 10 coins to reveal a correct cell value.</li>
       </ul>
     `);
 
@@ -194,9 +197,9 @@ export const gameConfig = {
       html += `<div class="matrix-cell target">↓ ${colTargets[c]}</div>`;
     }
     html += `<div class="matrix-cell target">★</div></div>
-      <div style="margin-top: 1.5rem;">
-        <button id="verify-matrix-btn" class="game-action-btn btn-play" style="max-width: 260px;">
-          Verify Solution & Submit
+      <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+        <button id="verify-matrix-btn" class="game-action-btn btn-orange-done" style="max-width: 220px;">
+          Done
         </button>
       </div>
     </div>`;
@@ -204,6 +207,7 @@ export const gameConfig = {
     container.innerHTML = html;
 
     const verifyBtn = container.querySelector('#verify-matrix-btn');
+
     const onVerify = () => {
       if (isSolved) return;
       const userGrid = [];
@@ -233,18 +237,46 @@ export const gameConfig = {
 
       showStatus(`🎉 Matrix Solved in ${(timeTakenMs / 1000).toFixed(1)}s! (+${score} pts)`, "var(--correct-bg)");
       verifyBtn.disabled = true;
-      verifyBtn.textContent = 'Solved! ✓';
+      verifyBtn.textContent = 'Done ✓';
       onWin(score, timeTakenMs);
+    };
+
+    const provideHint = (cost = 10) => {
+      if (isSolved || !puzzle.solution) return false;
+      const candidates = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (initialGrid[r][c] === null) {
+            const inp = container.querySelector(`input[data-row="${r}"][data-col="${c}"]`);
+            if (inp && !inp.disabled && (!inp.value || parseInt(inp.value, 10) !== puzzle.solution[r][c])) {
+              candidates.push({ r, c, inp, val: puzzle.solution[r][c] });
+            }
+          }
+        }
+      }
+      if (candidates.length === 0) {
+        showStatus("All cells are already correctly filled! Click Verify Solution.", "var(--correct-bg)");
+        return false;
+      }
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      chosen.inp.value = chosen.val;
+      chosen.inp.disabled = true;
+      chosen.inp.classList.add('hinted-cell');
+      showStatus(`💡 Hint: Row ${chosen.r + 1}, Col ${chosen.c + 1} is ${chosen.val}! (-${cost} 🪙)`, "var(--accent)");
+      return true;
     };
 
     if (verifyBtn) {
       verifyBtn.addEventListener('click', onVerify);
     }
 
-    return () => {
-      if (verifyBtn) {
-        verifyBtn.removeEventListener('click', onVerify);
-      }
+    return {
+      cleanup: () => {
+        if (verifyBtn) {
+          verifyBtn.removeEventListener('click', onVerify);
+        }
+      },
+      provideHint
     };
   }
 };
